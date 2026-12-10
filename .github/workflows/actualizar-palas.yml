@@ -1,0 +1,58 @@
+# Actualiza las palas y precios desde Awin cada día y publica la web en GitHub Pages.
+name: Actualizar palas y publicar
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # todos los días a las 6:00 (hora de España en invierno)
+  push:
+    branches: [main]
+  workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar feeds de Awin y generar palas.js
+        env:
+          AWIN_FEEDS: ${{ secrets.AWIN_FEEDS }}
+        run: node herramientas/importar-feed.js
+
+      - name: Guardar palas.js si ha cambiado
+        run: |
+          if ! git diff --quiet -- palas.js; then
+            git config user.name "actualizador-buscapalas"
+            git config user.email "actions@users.noreply.github.com"
+            git add palas.js
+            git commit -m "Precios actualizados"
+            git push
+          fi
+
+      - name: Preparar los archivos de la web
+        run: |
+          mkdir _site
+          cp index.html legal.html config.js palas.js _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
