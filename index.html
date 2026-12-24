@@ -307,7 +307,7 @@ function abre(p){
   $("ficha-c").innerHTML = `<div class="fi"><div class="pic">${racket(p)}</div><div><div class="brand">${esc(p.marca)}</div><h2 id="ficha-t">${esc(p.modelo)}</h2>
     <p>${esc(p.desc||describe(p))}</p>${p.desc?`<p class="src">Descripción de ${esc(mejor(p).tienda||"la tienda")}</p>`:""}
     ${datos.length?`<div class="specs">${datos.map(d=>`<b>${d[0]}: ${esc(d[1])}</b>`).join("")}</div>`:""}
-    ${orienta.length?`<p class="src">Para quién es (orientativo): ${esc(orienta.join(" · "))}</p>`:""}
+    ${orienta.length?`<p class="src">Para quién es: ${esc(orienta.join(" · "))}</p>`:""}
     ${opinion(p)}
     <span class="price">${eur(p.precio)}${p.antes>p.precio?` <s>${eur(p.antes)}</s>`:""}</span>
     ${(p.ofertas||[]).filter(o=>o.enlace).map(o=>`<a class="go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">Ver en ${esc(o.tienda)}${p.ofertas.length>1?" · "+eur(o.precio):""}</a>`).join("")}</div></div>`;
