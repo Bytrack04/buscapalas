@@ -6,7 +6,7 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `productos.html`: ropa, zapatillas, paleteros, pelotas y material de deporte.
 - `legal.html`: aviso legal, privacidad y cookies.
 - `config.js`: tus correcciones a mano (CORRECCIONES, EXCLUIR y CATEGORIAS_TIENDA). Es el único archivo que tocas.
-- `palas.js`: las palas y precios. Hoy son palas de El Corte Inglés puestas a mano, con el precio del día que indica el archivo. Cuando haya un feed con palas lo reescribe el importador, que conserva las de las tiendas que no vengan en el feed.
+- `palas.js`: las palas y precios. Lo genera el importador con los feeds de Awin. Las que llevan `"manual":true` son de marcas que la tienda vende pero no manda en el feed: se añaden a mano y el importador las conserva.
 - `productos.js`: el resto de productos de pádel y deporte. También lo genera el importador.
 - `herramientas/importar-feed.js`: lee los feeds de Awin y crea `palas.js` y `productos.js`. Si un feed no trae palas, las que hay se conservan; si una tienda no viene en los feeds, sus productos se conservan.
 - `contenido/guias/`: un archivo por guía. Si la `fecha` es futura, sale sola ese día.
