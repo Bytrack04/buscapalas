@@ -1,0 +1,50 @@
+/* Estilo de las guías. Mismos colores y letra que index.html y productos.html. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1626);--panel:light-dark(#ffffff,#122338);--ink:light-dark(#0f1c2e,#e9f0f8);--muted:light-dark(#4d5d72,#9fb0c4);--line:light-dark(#d6dfea,#25405f);--court:light-dark(#1b5fc1,#12407f);--court2:light-dark(#2471d6,#5b9bef);--ball:#d9f24a;--ballink:#1b2a05}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+nav{background:var(--court);color:#fff}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:12px}
+.logo{font:800 26px/1 "Barlow Condensed",sans-serif;text-decoration:none;display:flex;gap:8px;align-items:center}
+.logo i{width:18px;height:18px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 #b6cf2a}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:16px}
+nav ul a{text-decoration:none;opacity:.9;font-weight:500}nav ul a:hover{opacity:1;text-decoration:underline}
+header{background:var(--court);color:#fff}
+header .wrap{padding-block:20px 32px}
+header p{margin:12px 0 0;color:#e3edfb;font-size:15px;max-width:44em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:18em;text-wrap:balance}
+article,.fin{max-width:720px;margin:0 auto}
+main .wrap{padding-block:32px 48px}
+article h2{font-size:30px;margin:36px 0 10px}
+article p,article ul,article ol{margin:0 0 16px}
+article li{margin-bottom:8px}
+article a:not(.btn){color:var(--court2);text-underline-offset:3px}
+.lead{font-size:20px;line-height:1.5}
+.aviso{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+table{border-collapse:collapse;width:100%;background:var(--panel);margin:0 0 20px;font-size:16px}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.4}
+thead th{background:var(--court);color:#fff;font-weight:600}
+figure{margin:20px 0 24px;background:var(--court);color:#fff;border-radius:14px;padding:18px}
+figure>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;text-align:center}
+figure svg{height:170px;max-width:100%}
+figure strong{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}
+figure span{font-size:14px;line-height:1.35;display:block;color:#e3edfb}
+.tienda{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:24px 0}
+.tienda small{color:var(--muted);font-size:14px}
+.btn{font:600 16px/1.2 Barlow,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--ball);color:var(--ballink);text-decoration:none}
+a:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
+.fin{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;font-size:15px;color:var(--muted)}
+.fin h2{font-size:22px;color:var(--ink);margin-bottom:8px}
+.fin ul{margin:0 0 14px;padding-left:20px}
+.guias{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.guias a{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none}
+.guias a:hover{border-color:var(--court2)}
+.guias h2,.guias h3{font-size:25px}
+.guias p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
+footer{background:var(--court);color:#e3edfb;font-size:15px}
+footer .wrap{padding-block:28px;display:grid;gap:10px}
+footer a{color:#fff}
+@media(max-width:600px){th,td{padding:8px}table{font-size:15px}figure{padding:14px 10px}figure svg{height:130px}figure span{font-size:13px}}

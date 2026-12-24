@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buscapalas</title>
+<title>Buscador de palas de pádel por nivel, forma y precio · Buscapalas</title>
+<link rel="canonical" href="https://bytrack04.github.io/buscapalas/">
 <meta name="claude:search" content="Buscador y comparador de palas de pádel en español. Filtras por nivel, forma, tipo de juego, tacto, peso, precio y marca, ves en qué tienda está más barata cada pala, o respondes tres preguntas para que te recomiende palas, y comparas hasta tres modelos en una tabla. Diseño azul pista con acento amarillo pelota y siluetas de palas dibujadas.">
 <meta name="description" content="Encuentra tu pala de pádel ideal: filtra por nivel, forma, peso, tacto y precio, compara modelos y mira el mejor precio en tiendas online.">
 <meta property="og:title" content="Buscapalas · Encuentra tu pala de pádel">
@@ -92,6 +93,10 @@ th{font-weight:600;color:var(--muted);white-space:nowrap}
 .more-kit{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--court);color:#fff;border-radius:14px;padding:22px;margin-bottom:28px}
 .more-kit h2{font-size:28px}.more-kit p{margin:6px 0 0;max-width:44em}
 .more-kit a{display:inline-flex;align-items:center;text-decoration:none}
+.guias{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin:0 0 16px}
+.guias a{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none}
+.guias a:hover{border-color:var(--court2)}
+.guias h3{font-size:23px}.guias p{margin:0;color:var(--muted);font-size:15px}
 .guide{background:var(--panel);border-block:1px solid var(--line)}
 .guide .wrap{padding-block:40px}
 .guide h2{font-size:clamp(30px,4vw,40px);margin-bottom:18px}
@@ -110,7 +115,7 @@ footer a{color:#fff}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#"><i></i>Buscapalas</a>
-  <ul><li><a href="#buscador">Buscador</a></li><li><a href="productos.html">Ropa y material</a></li><li><a href="#guia">Cómo elegir pala</a></li><li><a href="legal.html">Aviso legal</a></li></ul>
+  <ul><li><a href="#buscador">Buscador</a></li><li><a href="productos.html">Ropa y material</a></li><li><a href="guias/index.html">Guías</a></li><li><a href="legal.html">Aviso legal</a></li></ul>
 </div></nav>
 
 <header class="hero">
@@ -165,6 +170,14 @@ footer a{color:#fff}
 <div id="tray"><div class="wrap"><span id="traytxt"></span><span><button class="btn" type="button" id="seecmp">Ver comparativa</button> <button class="btn ghost" type="button" id="clrcmp" style="color:inherit;border-color:currentColor">Vaciar</button></span></div></div>
 
 <div class="wrap"><section class="more-kit"><div><h2>Completa tu equipo</h2><p>Zapatillas, paleteros, pelotas, grips, ropa y material para entrenar.</p></div><a class="btn" href="productos.html">Ver ropa y material</a></section></div>
+
+<div class="wrap"><section style="margin-bottom:36px">
+  <h2 style="font-size:30px;margin-bottom:12px">Guías de pádel</h2>
+  <div class="guias">
+    <!-- GUIAS -->
+  </div>
+  <a href="guias/index.html">Ver todas las guías</a>
+</section></div>
 
 <section class="guide" id="guia"><div class="wrap">
   <h2>Cómo elegir pala de pádel: lo que de verdad importa</h2>
