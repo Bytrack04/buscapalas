@@ -61,8 +61,8 @@ const DIBUJOS = {
 };
 
 /* ---------- Palas ---------- */
-for (const f of ["palas.js", "opiniones.js", "productos.js", "js/comun.js", "js/equipo.js"]) vm.runInNewContext(leer(f), ctx);
-const { BP, EQUIPO, OPINIONES } = ctx.window;
+for (const f of ["palas.js", "opiniones.js", "productos.js", "js/comun.js", "js/equipo.js", "js/medir.js"]) vm.runInNewContext(leer(f), ctx);
+const { BP, EQUIPO, MEDIR, OPINIONES } = ctx.window;
 const PALAS = ctx.window.PALAS.filter(p => (p.ofertas[0] || {}).enlace), FECHA_PALAS = ctx.window.PALAS_ACTUALIZADO;
 const ETIQUETA = { redonda: "Redonda", lagrima: "Lágrima o híbrida", diamante: "Diamante", blando: "Blanda", medio: "Media", duro: "Dura" };
 const euros = BP.eur;
@@ -95,7 +95,7 @@ function boton(clave, texto) {
   const T = CONFIG.CATEGORIAS_TIENDA, c = T.categorias.find(c => c.url.replace(/\/$/, "").endsWith("/" + clave));
   if (!c) throw new Error("No existe la categoría " + clave + " en config.js");
   const url = `https://www.awin1.com/cread.php?awinmid=${T.awinmid}&awinaffid=${T.awinaffid}&ued=${encodeURIComponent(c.url)}`;
-  return `<div class="tienda"><a class="btn" href="${esc(url)}" target="_blank" rel="sponsored noopener">${esc(texto)}</a><small>En ${esc(T.tienda)}. Enlace de afiliado.</small></div>`;
+  return `<div class="tienda"><a class="btn" href="${esc(url)}" data-producto="seccion ${esc(clave)}" target="_blank" rel="sponsored noopener">${esc(texto)}</a><small>En ${esc(T.tienda)}. Enlace de afiliado.</small></div>`;
 }
 const DIR = path.join(RAIZ, "contenido", "guias");
 const guias = fs.readdirSync(DIR).filter(f => f.endsWith(".html")).map(f => {
@@ -162,6 +162,7 @@ ${cabecera ? `<header class="cab"><div class="wrap">${cabecera}</div></header>` 
 ${cuerpo}
 </main>
 ${pie(base)}
+<script src="${base}js/medir.js"></script>
 <script src="${base}js/comun.js"></script>
 </body>
 </html>
@@ -187,11 +188,13 @@ function paginaGuia(g) {
 }
 
 /* ---------- Escribir ---------- */
-const escribir = (f, t) => { const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
+// Cada página .html sale con sus enlaces de Awin marcados con el nombre de la página (js/medir.js)
+const esListado = f => f.startsWith("palas/") && !PALAS.some(p => f === `palas/${p.id}.html`);
+const escribir = (f, t) => { if (f.endsWith(".html")) t = MEDIR.marcarHtml(t, MEDIR.pagina(f, esListado(f))); const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
 const PRECIOS_NOTA = '<p class="precios">El precio final es el que marque la tienda. Enlaces de afiliado.</p>';
 const palas = require("./paginas-palas.js")({ BP, PALAS, OPINIONES, FECHA: FECHA_PALAS, URL_WEB, guias, pagina });
 const atajos = palas.cats.map(c => `<a href="palas/${c.archivo}.html">${BP.dibujo(c.forma, "currentColor")}<span><strong>${esc(c.corto)}</strong>${c.palas.length === 1 ? "1 pala" : c.palas.length + " palas"} desde ${euros(c.palas[0].precio)}</span></a>`).join("\n    ");
-for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "img/icono.svg"]) escribir(f, leer(f));
+for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "js/medir.js", "img/icono.svg"]) escribir(f, leer(f));
 fs.copyFileSync(path.join(RAIZ, "img/compartir.png"), path.join(SALIDA, "img/compartir.png"));
 // index.html y productos.html llevan marcas <!-- NOMBRE --> donde va lo que se genera
 function rellenar(archivo, marcas) {
@@ -208,7 +211,7 @@ for (const e of EQUIPO_PAGINAS) {
   escribir(`equipo/${e.archivo}.html`, pagina({
     titulo: e.seo, descripcion: e.descripcion, ruta: `equipo/${e.archivo}.html`, tipo: "website", menu: "equipo",
     cabecera: `<p class="miga"><a href="../productos.html">Ropa y material</a> ›</p><h1>${esc(e.h1)}</h1><p>${esc(e.intro)}</p>`,
-    cuerpo: `<div class="wrap lista"><div class="grid">${e.lista.map(p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`).join("\n")}</div>${PRECIOS_NOTA}
+    cuerpo: `<div class="wrap lista"><div class="grid">${e.lista.map(p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`).join("\n")}</div>${PRECIOS_NOTA}
 <section><h2>Sigue mirando</h2><div class="atajos">${EQUIPO_PAGINAS.filter(o => o !== e).map(o => `<a href="${o.archivo}.html">${esc(o.corto)}</a>`).join("")}<a href="../productos.html">Todo el material</a><a href="../index.html#quiz">¿Qué pala me va?</a></div></section>
 ${g ? `<section><h2>Antes de comprar</h2><div class="guias">${tarjeta(g, "h3", "../guias/")}</div></section>` : ""}</div>`
   }));

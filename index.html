@@ -120,7 +120,7 @@ th{font-weight:600;color:var(--muted)}thead th{color:var(--ink)}
         <a class="btn ver" href="#elegida">Ver mi pala</a>
       </form>
     </div>
-    <section class="elegida" id="elegida" aria-live="polite" aria-label="La pala que te recomendamos"></section>
+    <section class="elegida" id="elegida" data-medir="portada-recomendada" aria-live="polite" aria-label="La pala que te recomendamos"></section>
   </div>
 </header>
 
@@ -149,10 +149,10 @@ th{font-weight:600;color:var(--muted)}thead th{color:var(--ink)}
   <div>
     <div class="bar"><h2 id="count" aria-live="polite"></h2>
       <label>Ordenar por <select id="orden"><option value="rec">Recomendadas</option><option value="pa">Precio: de menor a mayor</option><option value="pd">Precio: de mayor a menor</option><option value="peso">Más ligeras</option></select></label></div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid" data-medir="portada-buscador"></div>
     <button class="btn ghost" type="button" id="more" style="display:none;width:100%;margin-top:16px"></button>
     <p class="note" id="upd"></p>
-    <section id="compare"><h2>Comparativa</h2><div class="scroll"><table id="ctable"></table></div></section>
+    <section id="compare"><h2>Comparativa</h2><div class="scroll"><table id="ctable" data-medir="portada-comparador"></table></div></section>
   </div>
 </div></section>
 
@@ -185,6 +185,7 @@ th{font-weight:600;color:var(--muted)}thead th{color:var(--ink)}
 
 <script src="palas.js"></script>
 <script src="opiniones.js"></script>
+<script src="js/medir.js"></script>
 <script src="js/comun.js"></script>
 <script>
 {
@@ -264,7 +265,7 @@ function renderCmp(){
   $("compare").style.display = sel.length>=2 ? "block" : "none";
   if (sel.length<2) return;
   const d = v => v ? esc(v) : "—";
-  const rows = [["Marca",p=>d(p.marca)],["Forma",p=>d(lab(p.forma))],["Nivel",p=>d((p.nivel||[]).map(lab).join(" / "))],["Juego",p=>d(lab(p.juego))],["Tacto",p=>d(lab(p.tacto))],["Peso",p=>d(gramos(p))],["Balance",p=>d(lab(p.balance))],["Cara",p=>d(p.cara)],["Núcleo",p=>d(p.nucleo)],["Precio",p=>eur(p.precio)],["Dónde",p=>(p.ofertas||[]).map(o=>o.enlace?`<a href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">${esc(o.tienda)}: ${eur(o.precio)}</a>`:`${esc(o.tienda)}: ${eur(o.precio)}`).join("<br>")]];
+  const rows = [["Marca",p=>d(p.marca)],["Forma",p=>d(lab(p.forma))],["Nivel",p=>d((p.nivel||[]).map(lab).join(" / "))],["Juego",p=>d(lab(p.juego))],["Tacto",p=>d(lab(p.tacto))],["Peso",p=>d(gramos(p))],["Balance",p=>d(lab(p.balance))],["Cara",p=>d(p.cara)],["Núcleo",p=>d(p.nucleo)],["Precio",p=>eur(p.precio)],["Dónde",p=>(p.ofertas||[]).map(o=>o.enlace?`<a href="${esc(o.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener">${esc(o.tienda)}: ${eur(o.precio)}</a>`:`${esc(o.tienda)}: ${eur(o.precio)}`).join("<br>")]];
   $("ctable").innerHTML = `<thead><tr><th></th>${sel.map(p=>`<th><a href="palas/${esc(p.id)}.html">${esc(p.modelo)}</a></th>`).join("")}</tr></thead><tbody>${rows.map(([n,f])=>`<tr><th>${n}</th>${sel.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 }
 if (matchMedia("(max-width:860px)").matches) $("filtros").open = false;
