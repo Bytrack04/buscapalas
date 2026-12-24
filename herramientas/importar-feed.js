@@ -192,7 +192,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const archivoPalas = path.join(RAIZ, "palas.js"), antesPalas = { window: {} }; vm.createContext(antesPalas);
   if (fs.existsSync(archivoPalas)) vm.runInContext(fs.readFileSync(archivoPalas, "utf8"), antesPalas);
   const codigo = u => (decodeURIComponent(u || "").match(/elcorteingles\.es\/.*?\/(A\d+|MP_\d+_[^-\/]+)-/) || [])[1];
-  const aMano = new Map((antesPalas.window.PALAS || []).filter(p => p.manual || p.ficha).flatMap(p => p.ofertas.map(o => [codigo(o.enlace), p])).filter(([c]) => c));
+  const aMano = new Map((antesPalas.window.PALAS || []).filter(p => p.manual || p.ficha).flatMap(p => p.ofertas.map(o => [p.ficha || codigo(o.enlace), p])).filter(([c]) => c));
   let fallos = 0;
   for (const [n, f] of fuentes.entries()) try {
     for await (const r of filasDe(f)) {
@@ -219,7 +219,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
       const antes = num(col(r, "rrp_price", "base_price", "price"));
       const oferta = { tienda, precio, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link") };
       const g = grupos.get(id) || { id, marca, modelo, textos: [], imagen: "", antes: 0, ofertas: [] };
-      if (mano) g.mano = mano;
+      if (mano) { g.mano = mano; g.codigo = codigo(col(r, "merchant_deep_link")); }
       g.textos.push(texto); g.imagen = g.imagen || col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link");
       if (antes > precio) g.antes = Math.max(g.antes, antes);
       const ya = g.ofertas.find(o => o.tienda === oferta.tienda);
@@ -251,7 +251,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", imagen: g.imagen, precio, antes: g.antes > precio ? g.antes : 0, ofertas: g.ofertas };
     if (g.mano) { // los datos copiados de la ficha valen más que los deducidos del texto del feed
       for (const k of ["forma", "peso", "cara", "nucleo", "tacto", "nivel", "juego", "balance", "nota"]) if (g.mano[k] && g.mano[k].length !== 0) p[k] = g.mano[k];
-      p.ficha = true;
+      p.ficha = g.codigo; // el enlace de Awin no lleva el código, y mañana hará falta
     }
     return Object.assign(p, CORR[g.id] || {}); // tus correcciones a mano mandan
   }).concat(conservadas).sort((a, b) => a.marca.localeCompare(b.marca) || a.precio - b.precio);
