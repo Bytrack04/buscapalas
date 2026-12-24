@@ -7,6 +7,7 @@
      Una guía con fecha futura no sale hasta que llega ese día.
    - palas/: una página por pala y los listados de contenido/categorias-palas.js.
    - equipo/: zapatillas, paleteros y ropa de pádel, con lo que haya en productos.js.
+   - ofertas.html: lo que ha bajado de precio de verdad (pagina-ofertas.js).
    - El menú, el pie, los accesos y las últimas guías en la portada.
    - sitemap.xml, para que Google encuentre todas las páginas, y 404.html.
 
@@ -123,12 +124,12 @@ const EQUIPO_PAGINAS = [
 const enlaces = l => `<ul>${l.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>`;
 const menu = (base, actual) => `<nav class="menu"><div class="wrap">
   <a class="logo" href="${base}index.html"><i></i>Buscapalas</a>
-  <ul>${[["palas", "index.html#buscador", "Palas"], ["guias", "guias/index.html", "Guías"], ["equipo", "productos.html", "Ropa y material"]].map(([k, u, t]) => `<li><a href="${base}${u}"${k === actual ? ' aria-current="true"' : ""}>${t}</a></li>`).join("")}</ul>
+  <ul>${[["palas", "index.html#buscador", "Palas"], ["guias", "guias/index.html", "Guías"], ["equipo", "productos.html", "Ropa y material"], ["ofertas", "ofertas.html", "Ofertas"]].map(([k, u, t]) => `<li><a href="${base}${u}"${k === actual ? ' aria-current="true"' : ""}>${t}</a></li>`).join("")}</ul>
 </div></nav>`;
 const pie = base => `<footer class="pie"><div class="wrap">
   <nav aria-label="Secciones"><div><h2>Por nivel y juego</h2>${enlaces(CATEGORIAS.slice(0, 5).map(c => [`${base}palas/${c.archivo}.html`, c.h1.replace("Palas de pádel", "Palas")]))}</div>
   <div><h2>Por forma</h2>${enlaces(CATEGORIAS.slice(5).map(c => [`${base}palas/${c.archivo}.html`, c.h1.replace("Palas de pádel", "Palas")]))}</div>
-  <div><h2>Equipo</h2>${enlaces([...EQUIPO_PAGINAS.map(e => [`${base}equipo/${e.archivo}.html`, e.corto]), [`${base}productos.html`, "Todo el material"]])}</div>
+  <div><h2>Equipo</h2>${enlaces([...EQUIPO_PAGINAS.map(e => [`${base}equipo/${e.archivo}.html`, e.corto]), [`${base}productos.html`, "Todo el material"], [`${base}ofertas.html`, "Ofertas de pádel"]])}</div>
   <div><h2>Buscapalas</h2>${enlaces([[`${base}index.html#quiz`, "¿Qué pala me va?"], [`${base}guias/index.html`, "Guías de pádel"], [`${base}legal.html`, "Aviso legal, privacidad y cookies"]])}</div></nav>
   <p>Algunos enlaces de esta web son enlaces de afiliado: si compras a través de ellos, la tienda nos paga una pequeña comisión sin que a ti te cueste más. Así mantenemos el buscador gratis.</p>
   <p>Precios y características orientativos; el precio final es el que marque la tienda.</p>
@@ -188,8 +189,14 @@ function paginaGuia(g) {
 
 /* ---------- Escribir ---------- */
 const escribir = (f, t) => { const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
+const PARA = { mujer: "Mujer", hombre: "Hombre", ninos: "Niños" };
+const tarjetaEquipo = p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`;
 const PRECIOS_NOTA = '<p class="precios">El precio final es el que marque la tienda. Enlaces de afiliado.</p>';
 const palas = require("./paginas-palas.js")({ BP, PALAS, OPINIONES, FECHA: FECHA_PALAS, URL_WEB, guias, pagina });
+const historial = fs.existsSync(path.join(RAIZ, "historial.json")) ? JSON.parse(leer("historial.json")) : {};
+const ofertas = require("./pagina-ofertas.js")({ BP, PALAS, FECHA: FECHA_PALAS, URL_WEB, hoy, fechaLarga, pagina, tarjetaEquipo, cats: palas.cats, equipo: EQUIPO_PAGINAS,
+  MATERIAL: EQUIPO.preparar(ctx.window.PRODUCTOS).filter(p => /padel/.test(EQUIPO.plano(p.nombre))),
+  inicio: Object.values(historial).reduce((m, h) => !m || h[0][0] < m ? h[0][0] : m, "") });
 const atajos = palas.cats.map(c => `<a href="palas/${c.archivo}.html">${BP.dibujo(c.forma, "currentColor")}<span><strong>${esc(c.corto)}</strong>${c.palas.length === 1 ? "1 pala" : c.palas.length + " palas"} desde ${euros(c.palas[0].precio)}</span></a>`).join("\n    ");
 for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "img/icono.svg"]) escribir(f, leer(f));
 fs.copyFileSync(path.join(RAIZ, "img/compartir.png"), path.join(SALIDA, "img/compartir.png"));
@@ -199,16 +206,16 @@ function rellenar(archivo, marcas) {
   for (const [m, v] of Object.entries(marcas)) { if (!t.includes(`<!-- ${m} -->`)) throw new Error(`${archivo} ha perdido la marca <!-- ${m} -->`); t = t.replace(`<!-- ${m} -->`, () => v); }
   escribir(archivo, t);
 }
-rellenar("index.html", { MENU: menu("", "palas"), PIE: pie(""), ATAJOS: atajos, GUIAS: guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    ") });
+rellenar("index.html", { MENU: menu("", "palas"), PIE: pie(""), ATAJOS: atajos, OFERTAS: ofertas.portada, GUIAS: guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    ") });
 rellenar("productos.html", { MENU: menu("", "equipo"), PIE: pie("") });
 for (const [f, t] of palas.paginas) escribir(f, t);
-const PARA = { mujer: "Mujer", hombre: "Hombre", ninos: "Niños" };
+escribir("ofertas.html", ofertas.html);
 for (const e of EQUIPO_PAGINAS) {
   const g = guias.find(g => g.archivo === e.guia);
   escribir(`equipo/${e.archivo}.html`, pagina({
     titulo: e.seo, descripcion: e.descripcion, ruta: `equipo/${e.archivo}.html`, tipo: "website", menu: "equipo",
     cabecera: `<p class="miga"><a href="../productos.html">Ropa y material</a> ›</p><h1>${esc(e.h1)}</h1><p>${esc(e.intro)}</p>`,
-    cuerpo: `<div class="wrap lista"><div class="grid">${e.lista.map(p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`).join("\n")}</div>${PRECIOS_NOTA}
+    cuerpo: `<div class="wrap lista"><div class="grid">${e.lista.map(tarjetaEquipo).join("\n")}</div>${PRECIOS_NOTA}
 <section><h2>Sigue mirando</h2><div class="atajos">${EQUIPO_PAGINAS.filter(o => o !== e).map(o => `<a href="${o.archivo}.html">${esc(o.corto)}</a>`).join("")}<a href="../productos.html">Todo el material</a><a href="../index.html#quiz">¿Qué pala me va?</a></div></section>
 ${g ? `<section><h2>Antes de comprar</h2><div class="guias">${tarjeta(g, "h3", "../guias/")}</div></section>` : ""}</div>`
   }));
@@ -228,6 +235,6 @@ escribir("guias/index.html", pagina({
   cuerpo: `<div class="wrap"><div class="guias">${guias.map(g => tarjeta(g, "h2", "")).join("\n")}</div></div>`
 }));
 const ultima = guias.reduce((m, g) => g.cambio > m ? g.cambio : m, "");
-const urls = [["", ""], ["productos.html", ""], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio]), ...palas.indexadas.map(r => [r, ""]), ...EQUIPO_PAGINAS.map(e => [`equipo/${e.archivo}.html`, ""])];
+const urls = [["", ""], ["productos.html", ""], ["ofertas.html", hoy], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio]), ...palas.indexadas.map(r => [r, ""]), ...EQUIPO_PAGINAS.map(e => [`equipo/${e.archivo}.html`, ""])];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f]) => `  <url><loc>${URL_WEB}${u}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
-console.log(`Web lista en ${SALIDA}: ${guias.length} guías, ${palas.paginas.length} páginas de palas (${palas.indexadas.length} para Google) y ${EQUIPO_PAGINAS.length} de equipo.`);
+console.log(`Web lista en ${SALIDA}: ${guias.length} guías, ${palas.paginas.length} páginas de palas (${palas.indexadas.length} para Google), ${EQUIPO_PAGINAS.length} de equipo y ${ofertas.total} ofertas.`);

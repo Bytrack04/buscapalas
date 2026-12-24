@@ -7,6 +7,8 @@
      nivel, peso, tacto… y juntando la misma pala de varias tiendas.
    - El resto de productos de pádel y deporte (ropa, zapatillas,
      paleteros, pelotas, accesorios…) va a productos.js.
+   - El precio de cada producto de pádel se apunta en historial.json, y de ahí
+     sale el precio tachado ("antes"): ver herramientas/historial.js.
    Si los feeds no traen palas, palas.js se queda como está, y al revés.
 
    Uso:
@@ -20,6 +22,7 @@
    ===================================================================== */
 const { Readable, pipeline } = require("stream");
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), vm = require("vm");
+const HIST = require("./historial.js");
 const RAIZ = path.join(__dirname, "..");
 
 /* ---------- 1. Leer feeds ---------- */
@@ -179,13 +182,12 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const tipo = tipoDe(nombre, soloPadel); // en las tiendas grandes "White 2027" es parte del modelo
   if (!tipo || !DEPORTE.test(norm(nombre + " " + cat))) return false;
   const { base, color } = partes(nombre), id = clave(tienda, base);
-  const antes = num(col(r, "rrp_price", "base_price", "price"));
   const g = mapa.get(id) || { id, nombre: base, marca: col(r, "brand_name", "brand") || marca, tipo, genero: generoDe(nombre) || (/^(sujetadores|faldas)$/.test(tipo) ? "mujer" : ""), padel: /\b(padel|tenis)\b/.test(norm(nombre + " " + cat + " " + tienda.replace(/-/g, " "))), colores: new Set(), precio: Infinity, antes: 0, max: 0, tienda };
   g.desc = g.desc || resumen(col(r, "description", "product_short_description"));
   // Adidas no describe el producto, pero en su texto de relleno sí dice el color
   const tono = color || (/ de color (.+?) en adidas\.es/i.exec(col(r, "description")) || [])[1];
   if (tono) g.colores.add(norm(color) || tono.toLowerCase());
-  if (precio < g.precio) Object.assign(g, { precio, antes: antes > precio ? antes : 0, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link"), imagen: col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link") });
+  if (precio < g.precio) Object.assign(g, { precio, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link"), imagen: col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link") });
   g.max = Math.max(g.max, precio);
   mapa.set(id, g);
   return true;
@@ -205,6 +207,10 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   if (fs.existsSync(archivoPalas)) vm.runInContext(fs.readFileSync(archivoPalas, "utf8"), antesPalas);
   const codigo = u => (decodeURIComponent(u || "").match(/elcorteingles\.es\/.*?\/(A\d+|MP_\d+_[^-\/]+)-/) || [])[1];
   const aMano = new Map((antesPalas.window.PALAS || []).filter(p => p.manual || p.ficha).flatMap(p => p.ofertas.map(o => [p.ficha || codigo(o.enlace), p])).filter(([c]) => c));
+  const hoyISO = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date()); // AAAA-MM-DD
+  const archivoHist = path.join(RAIZ, "historial.json"), historial = fs.existsSync(archivoHist) ? JSON.parse(fs.readFileSync(archivoHist, "utf8")) : {};
+  const precios = new Map(); // los de hoy, solo de pádel
+  const apuntar = (enlace, precio) => { const k = HIST.clave(enlace); if (k) precios.set(k, Math.min(precio, precios.get(k) || Infinity)); };
   let fallos = 0;
   for (const [n, f] of fuentes.entries()) try {
     for await (const r of filasDe(f)) {
@@ -221,20 +227,22 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
       if (!nombre || !precio || /^(0|false|no|out of stock|out_of_stock|agotado)$/.test(stock)) { descartados++; continue; }
       const tienda = T.nombre || col(r, "merchant_name", "advertiser_name") || "Tienda";
       if (!esPala(nombre + " " + col(r, "merchant_category", "category_name", "product_type"), texto)) {
-        if (anadirProducto(otros, r, nombre, precio, tienda, T.soloPadel, marcaNombre || T.marca || "")) tiendas.add(tienda); else descartados++;
+        if (anadirProducto(otros, r, nombre, precio, tienda, T.soloPadel, marcaNombre || T.marca || "")) {
+          tiendas.add(tienda);
+          if (/\bpadel\b/.test(norm(nombre))) apuntar(col(r, "aw_deep_link"), precio);
+        } else descartados++;
         continue;
       }
       const mano = aMano.get(codigo(col(r, "merchant_deep_link")));
       const marca = mano ? mano.marca : marcaNombre || marcaDe(r, nombre), modelo = mano ? mano.modelo : mayusculas(modeloDe(nombre, marca));
       const id = mano ? mano.id : clave(marca, modelo);
       if (EXCL.has(id)) continue;
-      const antes = num(col(r, "rrp_price", "base_price", "price"));
+      apuntar(col(r, "aw_deep_link"), precio);
       const oferta = { tienda, precio, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link") };
-      const g = grupos.get(id) || { id, marca, modelo, textos: [], imagen: "", antes: 0, ofertas: [] };
+      const g = grupos.get(id) || { id, marca, modelo, textos: [], imagen: "", ofertas: [] };
       if (mano) { g.mano = mano; g.codigo = codigo(col(r, "merchant_deep_link")); }
       g.desc = g.desc || resumen(col(r, "description", "product_short_description"));
       g.textos.push(texto); g.imagen = g.imagen || col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link");
-      if (antes > precio) g.antes = Math.max(g.antes, antes);
       const ya = g.ofertas.find(o => o.tienda === oferta.tienda);
       if (!ya) g.ofertas.push(oferta); else if (precio < ya.precio) Object.assign(ya, oferta);
       grupos.set(id, g);
@@ -243,6 +251,11 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     fallos++; console.log(`::warning::El feed ${n + 1} de ${fuentes.length} no se ha podido leer (${String(e.message).replace(/https?:\S+/g, "URL")}). Se conserva lo que había.`);
   }
   if (fallos === fuentes.length) { console.log("No se ha podido leer ningún feed: no se cambia nada."); return; }
+  if (precios.size) {
+    fs.writeFileSync(archivoHist, HIST.texto(HIST.anotar(historial, precios, hoyISO, !fallos)));
+    console.log(`Precios apuntados en el historial: ${precios.size}`);
+  }
+  for (const p of otros.values()) p.antes = HIST.anterior(historial, p.enlace, p.precio, hoyISO);
   for (const [t, n] of sinPrograma) console.log(`Tienda sin añadir a TIENDAS en config.js, no se usa: ${t}, ${n} filas`);
   // Las tiendas que no vienen en estos feeds conservan sus palas (las de ejemplo, sin enlace, se van).
   // Las marcadas "manual" también, aunque su tienda venga: hay marcas que la tienda vende y no manda en el feed.
@@ -261,7 +274,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const palas = [...grupos.values()].map(g => {
     g.ofertas.sort((a, b) => a.precio - b.precio);
     const precio = g.ofertas[0].precio, c = clasificar(g.textos.join(" "), precio, g.modelo);
-    const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", desc: g.desc, imagen: g.imagen, precio, antes: g.antes > precio ? g.antes : 0, ofertas: g.ofertas };
+    const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", desc: g.desc, imagen: g.imagen, precio, antes: HIST.anterior(historial, g.ofertas[0].enlace, precio, hoyISO), ofertas: g.ofertas };
     if (g.mano) { // los datos copiados de la ficha valen más que los deducidos del texto del feed
       for (const k of ["forma", "peso", "cara", "nucleo", "tacto", "nivel", "juego", "balance", "nota"]) if (g.mano[k] && g.mano[k].length !== 0) p[k] = g.mano[k];
       p.ficha = g.codigo; // el enlace de Awin no lleva el código, y mañana hará falta

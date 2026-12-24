@@ -37,10 +37,10 @@ jobs:
 
       - name: Guardar los productos si han cambiado
         run: |
-          if ! git diff --quiet -- palas.js productos.js; then
+          if [ -n "$(git status --porcelain -- palas.js productos.js historial.json)" ]; then
             git config user.name "actualizador-buscapalas"
             git config user.email "actions@users.noreply.github.com"
-            git add palas.js productos.js
+            git add palas.js productos.js historial.json
             git commit -m "Precios actualizados"
             git push
           fi
