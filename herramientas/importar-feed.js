@@ -72,12 +72,12 @@ async function* filasDe(fuente) {
 const col = (r, ...n) => { for (const k of n) if (r[k]) return r[k]; return ""; };
 
 /* ---------- 2. ¿Es una pala? ---------- */
-const NO_PALA = /paletero|funda|protector|grip|mochila|bolsa|bols[oó]n|pelota|bola|zapatilla|camiseta|pantal|falda|cord[oó]n|mu[ñn]equera|calcet|gorra|visera|\bpack\b|\bkit\b|\bmini\b|junior|\bjr\b|infantil|ni[ñn][oa]|llavero|antivibrador|raquetero|cinta|toalla|red de|poste|playa|jard[ií]n|ping|tenis de mesa/i;
+const NO_PALA = /paletero|funda|protector|grip|mochila|bolsa|bols[oó]n|pelota|bola|zapatilla|camiseta|pantal|falda|cord[oó]n|mu[ñn]equera|calcet|gorra|visera|\bpack\b|\bkit\b|\bmini\b|junior|\bjr\b|infantil|ni[ñn][oa]|llavero|antivibrador|raquetero|cinta|toalla|red de|poste|playa|pickleball|jard[ií]n|ping|tenis de mesa/i;
 // Una tienda grande vende también palas de cocina o de obra: tiene que hablar de pádel en algún sitio
-const esPala = (t, texto) => /padel|paddle/.test(norm(texto)) && /\bpalas?\b|padel racket|paddle racket|raqueta de p[aá]del/i.test(t) && !NO_PALA.test(t);
+const esPala = (t, texto) => /padel|paddle racket/.test(norm(texto)) && /\bpalas?\b|padel racket|paddle racket|raqueta de p[aá]del/i.test(t) && !NO_PALA.test(t);
 
 /* ---------- 3. Clasificar ---------- */
-const MARCAS = ["Bullpadel","Nox","Adidas","Head","Babolat","Siux","Starvie","Wilson","Drop Shot","Vibor-A","Black Crown","Royal Padel","Varlion","Dunlop","Kombat","Enebe","Joma","Kuikma","Oxdog","Akkeron","Lok","Puma","Slazenger","Tecnifibre","Vairo","Softee","Endless","Cartri","Mystica","Dropshot","Orygen","StarVie","Bull Padel","Hirostar","Middle Moon","Sane","Wingpadel","Prince","Asics","Tactical Padel","Sixtus","Vision"];
+const MARCAS = ["Bullpadel","Nox","Adidas","Head","Babolat","Siux","Starvie","Wilson","Drop Shot","Vibor-A","Black Crown","Royal Padel","Varlion","Dunlop","Kombat","Enebe","Joma","Kuikma","Oxdog","Akkeron","Lok","Puma","Slazenger","Tecnifibre","Vairo","Softee","Endless","Cartri","Mystica","Dropshot","Orygen","StarVie","Bull Padel","Hirostar","Middle Moon","Sane","Wingpadel","Prince","Asics","Tactical Padel","Sixtus","Vision","Munich","K-Swiss","Izas"];
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 function marcaDe(r, nombre) {
   let m = col(r, "brand_name", "brand");
@@ -88,39 +88,42 @@ function marcaDe(r, nombre) {
 }
 // "adidas - Pala de pádel match black 2027 adidas." → nombre "Pala de pádel match black 2027", marca "adidas"
 function separarMarca(nombre) {
-  const m = nombre.match(/^([^-]{2,25}?) - (.{5,})$/), marca = m && MARCAS.find(b => norm(b) === norm(m[1]));
+  const m = nombre.match(/^(.{2,25}?) - (.{5,})$/), letras = x => norm(x).replace(/[^a-z0-9]/g, "");
+  // Vale cualquier marca conocida, o la que se repite al final del nombre ("Siroko - Sudadera de pádel Siroko.")
+  const marca = m && (MARCAS.find(b => norm(b) === norm(m[1])) || (letras(m[2]).endsWith(letras(m[1])) ? m[1] : ""));
   if (!marca) return { nombre, marca: "" };
-  const fin = new RegExp("[\\s-]+" + m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\.?$", "i");
+  // al final la marca puede venir escrita de otra forma: "lõk", "k·swiss"
+  const fin = new RegExp("[\\s-]+" + norm(m[1]).split(/[^a-z0-9]+/).map(w => w.replace(/o/g, "[oõ]")).join("[^a-z0-9]*") + "\\.?$", "i");
   return { nombre: m[2].replace(fin, "").replace(/\.$/, ""), marca };
 }
 const SIGLAS = /^(hrd\+?|edt|ii|iii)$/i;
-const mayusculas = s => s.split(" ").map(w => SIGLAS.test(w) ? w.toUpperCase() : /^[a-zà-ÿ]/.test(w) && !/^(de|del|la|el|y)$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
+const mayusculas = s => s.split(" ").map(w => SIGLAS.test(w) ? w.toUpperCase() : /^[A-ZÀ-Ý]{4,}$/.test(w) ? w[0] + w.slice(1).toLowerCase() : /^[a-zà-ÿ]/.test(w) && !/^(de|del|la|el|y)$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
 function modeloDe(nombre, marca) {
-  let s = nombre.replace(/\b(palas?|raqueta|de p[aá]del|p[aá]del|padel racket)\b/gi, " ");
+  let s = nombre.replace(/\b(de (mujer|hombre)|para jugadores avanzados|unisex|unixex|adulto|mujer)\b/gi, " ").replace(/\b(palas?|raqueta|de p[aá]del|p[aá]del|padel racket)\b/gi, " ");
   for (const v of [marca, marca.replace(/\s/g, ""), marca.replace(/-/g, "")]) s = s.replace(new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ");
   return s.replace(/[|·]/g, " ").replace(/\s+-\s+.*$/, "").replace(/\s+/g, " ").trim() || nombre;
 }
 function clasificar(t, precio, modelo) {
-  const n = norm(t), mod = norm(modelo), o = {};
-  o.forma = /diamante|diamond/.test(n) ? "diamante" : /lagrima|teardrop|hibrid[ao]|hybrid|all ?round/.test(n) ? "lagrima" : /\bredond[ao]\b|\bround\b/.test(n) ? "redonda" : null;
+  const n = norm(t).replace(/rigidez (media|intermedia)/g, ""), mod = norm(modelo), o = {};
+  o.forma = /diamante|diamond/.test(n) ? "diamante" : /lagrima|teardrop|(forma|formato|pala|molde)[\s.]{1,3}(\w+ )?hibrid[ao]|hybrid|all ?round/.test(n) || /\bhyb/.test(mod) ? "lagrima" : /\bredond[ao]\b|\bround\b/.test(n) ? "redonda" : null;
   const pr = n.match(/\b(3[2-9]\d)\s*(?:-|–|a|\/|y)\s*(3[2-9]\d)\s*(?:g|gr|gramos)\b/), p1 = n.match(/\b(3[2-9]\d)\s*(?:g|gr|gramos)\b/);
   o.peso = pr ? [+pr[1], +pr[2]] : p1 ? [+p1[1], +p1[1]] : null;
   const k = n.match(/\b(\d{1,2})k\b/);
   // La fibra de vidrio va antes: muchas fichas hablan también de la "estructura de carbono", que es el marco
   o.cara = k ? "Carbono " + k[1] + "K" : /fibra de vidrio|fibra vidrio|fiber ?glass/.test(n) ? "Fibra de vidrio" : /carbono|carbon/.test(n) ? "Carbono" : null;
   o.nucleo = /foam/.test(n) ? "Goma (foam)" : /eva soft|soft eva/.test(n) ? "EVA soft" : /\beva\b/.test(n) ? "EVA" : null;
-  o.tacto = /\bsoft\b|blanda|blando|foam|tacto suave|toque suave/.test(n) ? "blando" : /high memory|alta densidad|\bhard\b|\bdura\b|\bduro\b|\brigid[ao]s?\b/.test(n) ? "duro" : null;
+  o.tacto = /mid-?soft/.test(n) ? "medio" : /\bsoft\b|blanda|blando|foam|tacto suave|toque suave/.test(n) ? "blando" : /high memory|alta densidad|\bhard\b|\bdura\b|\bduro\b|\brigid[ao]s?\b/.test(n) ? "duro" : null;
   const niv = new Set();
   if (/iniciacion|principiante|beginner|\bocio\b|empiezan a jugar|primeros rallies/.test(n)) niv.add("iniciacion");
   if (/intermedi/.test(n)) niv.add("intermedio");
-  if (/avanzad|profesional|competicion|\bpro\b|\belite\b/.test(n)) niv.add("avanzado");
+  if (/avanzad|expert[oa]s?\b|experimentad|profesional|competicion|\bpro\b|\belite\b/.test(n)) niv.add("avanzado");
   if (!niv.size) { // sin pistas en el texto: se estima por precio
     if (precio < 80) niv.add("iniciacion");
     if (precio >= 60 && precio < 170) niv.add("intermedio");
     if (precio >= 140) niv.add("avanzado");
   }
   o.nivel = ["iniciacion", "intermedio", "avanzado"].filter(x => niv.has(x));
-  o.juego = /ctrl|control/.test(mod) ? "control" : /power|attack|hrd/.test(mod) ? "potencia" : o.forma === "diamante" ? "potencia" : o.forma === "redonda" ? "control" : o.forma === "lagrima" ? "polivalente"
+  o.juego = /ctrl|control|\bctr\b/.test(mod) ? "control" : /power|attack|hrd|\bpwr\b/.test(mod) ? "potencia" : o.forma === "diamante" ? "potencia" : o.forma === "redonda" ? "control" : o.forma === "lagrima" ? "polivalente"
     : /potencia|power|ataque|attack/.test(n) ? (/control/.test(n) ? "polivalente" : "potencia") : /control/.test(n) ? "control" : null;
   o.balance = o.forma === "diamante" ? "alto" : o.forma === "redonda" ? "bajo" : o.forma === "lagrima" ? "medio" : null;
   return o;
@@ -226,7 +229,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
       const precio = num(col(r, "search_price", "display_price", "sale_price", "price", "store_price"));
       if (!nombre || !precio || /^(0|false|no|out of stock|out_of_stock|agotado)$/.test(stock)) { descartados++; continue; }
       const tienda = T.nombre || col(r, "merchant_name", "advertiser_name") || "Tienda";
-      if (!esPala(nombre + " " + col(r, "merchant_category", "category_name", "product_type"), texto)) {
+      if (!esPala(nombre + " " + col(r, "merchant_category", "category_name", "product_type"), texto + " " + marcaNombre)) {
         if (anadirProducto(otros, r, nombre, precio, tienda, T.soloPadel, marcaNombre || T.marca || "")) {
           tiendas.add(tienda);
           if (/\bpadel\b/.test(norm(nombre))) apuntar(col(r, "aw_deep_link"), precio);
@@ -242,6 +245,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
       const g = grupos.get(id) || { id, marca, modelo, textos: [], imagen: "", ofertas: [] };
       if (mano) { g.mano = mano; g.codigo = codigo(col(r, "merchant_deep_link")); }
       g.desc = g.desc || resumen(col(r, "description", "product_short_description"));
+      if (/\b(mujer|woman|wmn|w|lady)\b/.test(norm(nombre))) g.mujer = true;
       g.textos.push(texto); g.imagen = g.imagen || col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link");
       const ya = g.ofertas.find(o => o.tienda === oferta.tienda);
       if (!ya) g.ofertas.push(oferta); else if (precio < ya.precio) Object.assign(ya, oferta);
@@ -260,9 +264,13 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   // Las tiendas que no vienen en estos feeds conservan sus palas (las de ejemplo, sin enlace, se van).
   // Las marcadas "manual" también, aunque su tienda venga: hay marcas que la tienda vende y no manda en el feed.
   const enFeed = new Set([...grupos.values()].flatMap(g => g.ofertas.map(o => o.tienda)));
+  // Si de una tienda solo llega una marca, el feed está filtrado: que falten las demás no quiere decir que se hayan agotado
+  const marcasPorTienda = a => { const m = {}; for (const [t, b] of a) (m[t] = m[t] || new Set()).add(b); return m; };
+  const fueraDelFiltro = (m, t, b) => m[t] && m[t].size === 1 && !m[t].has(b);
+  const marcasPalas = marcasPorTienda([...grupos.values()].flatMap(g => g.ofertas.map(o => [o.tienda, g.marca])));
   const conservadas = [];
   for (const p of grupos.size ? antesPalas.window.PALAS || [] : []) {
-    const ofertas = (p.ofertas || []).filter(o => o.enlace && (p.manual || fallos ? !(grupos.get(p.id) || { ofertas: [] }).ofertas.some(x => x.tienda === o.tienda) : !enFeed.has(o.tienda)));
+    const ofertas = (p.ofertas || []).filter(o => o.enlace && (p.manual || fallos ? !(grupos.get(p.id) || { ofertas: [] }).ofertas.some(x => x.tienda === o.tienda) : !enFeed.has(o.tienda) || fueraDelFiltro(marcasPalas, o.tienda, p.marca)));
     if (!ofertas.length || EXCL.has(p.id)) continue;
     const g = grupos.get(p.id);
     if (g) g.ofertas.push(...ofertas);
@@ -275,6 +283,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     g.ofertas.sort((a, b) => a.precio - b.precio);
     const precio = g.ofertas[0].precio, c = clasificar(g.textos.join(" "), precio, g.modelo);
     const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", desc: g.desc, imagen: g.imagen, precio, antes: HIST.anterior(historial, g.ofertas[0].enlace, precio, hoyISO), ofertas: g.ofertas };
+    if (g.mujer) p.mujer = true;
     if (g.mano) { // los datos copiados de la ficha valen más que los deducidos del texto del feed
       for (const k of ["forma", "peso", "cara", "nucleo", "tacto", "nivel", "juego", "balance", "nota"]) if (g.mano[k] && g.mano[k].length !== 0) p[k] = g.mano[k];
       p.ficha = g.codigo; // el enlace de Awin no lleva el código, y mañana hará falta
@@ -295,7 +304,8 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     // Las tiendas que no vienen en estos feeds conservan sus productos y su fecha
     const archivo = path.join(RAIZ, "productos.js"), prev = { window: {} }; vm.createContext(prev);
     if (fs.existsSync(archivo)) vm.runInContext(fs.readFileSync(archivo, "utf8"), prev);
-    const guardados = (prev.window.PRODUCTOS || []).filter(p => (fallos ? !otros.has(p.id) : !tiendas.has(p.tienda)) && !EXCL.has(p.id));
+    const marcasOtros = marcasPorTienda([...otros.values()].map(p => [p.tienda, p.marca]));
+    const guardados = (prev.window.PRODUCTOS || []).filter(p => (fallos ? !otros.has(p.id) : !tiendas.has(p.tienda) || fueraDelFiltro(marcasOtros, p.tienda, p.marca)) && !EXCL.has(p.id));
     const todos = [...nuevos, ...guardados].sort((a, b) => b.padel - a.padel || a.nombre.localeCompare(b.nombre, "es")).slice(0, MAX_PRODUCTOS);
     const fechas = Object.fromEntries([...new Set(todos.map(p => p.tienda))].map(t => [t, tiendas.has(t) ? hoy : (prev.window.PRODUCTOS_ACTUALIZADO || {})[t] || ""]));
     fs.writeFileSync(archivo, aviso + "window.PRODUCTOS_ACTUALIZADO = " + JSON.stringify(fechas) + ";\nwindow.PRODUCTOS = " + lista(todos));

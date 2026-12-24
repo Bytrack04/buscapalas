@@ -24,6 +24,13 @@ window.CONFIG = {
     "adidas-drive-light-2027": { forma: "redonda", balance: "bajo" },
     "adidas-cross-it-light-2027": { forma: "redonda", juego: "control", balance: "bajo" },
     "adidas-cross-it-carbon-maxi-arce": { modelo: "Cross It Carbon Maxi Arce" },
+    "bullpadel-vertex-05": { forma: "diamante", juego: "potencia", balance: "alto", peso: [365, 365] },
+    "head-revolt-2025": { forma: "lagrima", juego: "polivalente", balance: "medio", nivel: ["iniciacion"] },
+    "head-cyber-2025": { forma: "diamante", balance: "alto", nivel: ["intermedio"], cara: "Fibra de vidrio" },
+    "lok-be-hype": { forma: "diamante", balance: "alto", nivel: ["iniciacion"] },
+    "lok-be-flow": { forma: "redonda", juego: "control", balance: "bajo", nivel: ["iniciacion"] },
+    "lok-easy-hype": { forma: "diamante", balance: "alto", nivel: ["intermedio"] },
+    "lok-easy-flow": { forma: "redonda", juego: "control", balance: "bajo", nivel: ["intermedio"] },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
