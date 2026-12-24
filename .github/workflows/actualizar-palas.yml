@@ -55,3 +55,9 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # A veces GitHub tarda unos segundos en ver el paquete recién subido y la publicación falla: se repite una vez
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4

@@ -168,7 +168,7 @@ function paginaGuia(g) {
 
 /* ---------- Escribir ---------- */
 const escribir = (f, t) => { const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
-for (const f of ["productos.html", "legal.html", "config.js", "palas.js", "productos.js", "css/guias.css"]) escribir(f, leer(f));
+for (const f of ["productos.html", "legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/guias.css"]) escribir(f, leer(f));
 let portada = leer("index.html");
 if (!portada.includes("<!-- GUIAS -->")) throw new Error("index.html ha perdido la marca <!-- GUIAS -->");
 portada = portada.replace("<!-- GUIAS -->", () => guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    "));
