@@ -293,14 +293,13 @@ function card(p){
 // Sin descripción de la tienda se escribe una con los datos de la pala. El tacto, el juego y el balance no entran: algunos son deducidos.
 function describe(p){
   const min = s => s[0].toLowerCase()+s.slice(1), pega = [p.cara?"cara de "+min(p.cara):"", p.nucleo?"núcleo de "+p.nucleo.toLowerCase().replace(/eva/,"EVA"):""].filter(Boolean).join(" y ");
-  const o = mejor(p);
-  return `Pala de pádel ${p.marca} ${p.modelo}${p.forma?" de forma "+lab(p.forma).toLowerCase():""}${pega?", con "+pega:""}. ${p.peso?"Pesa "+gramos(p).replace("–"," a ").replace(/^(\d+) a/,"de $1 a")+". ":""}${p.nota?p.nota+" ":""}Cuesta ${eur(p.precio)}${o.tienda?" en "+o.tienda:""}.`;
+  return `Pala de pádel ${p.marca} ${p.modelo}${p.forma?" de forma "+lab(p.forma).toLowerCase():""}${pega?", con "+pega:""}. ${p.peso?"Pesa "+gramos(p).replace("–"," a ").replace(/^(\d+) a/,"de $1 a")+". ":""}${p.nota?p.nota+" ":""}Cuesta ${eur(p.precio)}.`;
 }
 // Resumen de opiniones publicadas, con su fuente (opiniones.js). Sin opiniones no se muestra nada.
 function opinion(p){
   const o = (window.OPINIONES||{})[p.id]; if (!o) return "";
   return `<div class="op"><h3>${o.jugadores?"Lo que dicen los jugadores":"Lo que dicen los análisis"}</h3><p><strong>Lo bueno:</strong> ${esc(o.bueno)}</p><p><strong>Lo malo:</strong> ${esc(o.malo)}</p>
-    <p class="src">${o.jugadores?`Resumen de ${o.jugadores} opiniones de jugadores en`:"Resumen del análisis de"} <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.fuente)}</a>, leído el ${esc(o.fecha)}. Nosotros no la hemos probado.</p></div>`;
+    <p class="src">${o.jugadores?`Resumen de ${o.jugadores} opiniones de jugadores en`:"Resumen del análisis de"} <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.fuente)}</a>, leído el ${esc(o.fecha)}.</p></div>`;
 }
 function abre(p){
   const datos = [["Forma",lab(p.forma)],["Peso",gramos(p)],["Cara",p.cara],["Núcleo",p.nucleo]].filter(d=>d[1]);
@@ -308,7 +307,7 @@ function abre(p){
   $("ficha-c").innerHTML = `<div class="fi"><div class="pic">${racket(p)}</div><div><div class="brand">${esc(p.marca)}</div><h2 id="ficha-t">${esc(p.modelo)}</h2>
     <p>${esc(p.desc||describe(p))}</p>${p.desc?`<p class="src">Descripción de ${esc(mejor(p).tienda||"la tienda")}</p>`:""}
     ${datos.length?`<div class="specs">${datos.map(d=>`<b>${d[0]}: ${esc(d[1])}</b>`).join("")}</div>`:""}
-    ${orienta.length?`<p class="src">Para quién es, según nuestra orientación (no son datos de la tienda): ${esc(orienta.join(" · "))}</p>`:""}
+    ${orienta.length?`<p class="src">Para quién es (orientativo): ${esc(orienta.join(" · "))}</p>`:""}
     ${opinion(p)}
     <span class="price">${eur(p.precio)}${p.antes>p.precio?` <s>${eur(p.antes)}</s>`:""}</span>
     ${(p.ofertas||[]).filter(o=>o.enlace).map(o=>`<a class="go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">Ver en ${esc(o.tienda)}${p.ofertas.length>1?" · "+eur(o.precio):""}</a>`).join("")}</div></div>`;

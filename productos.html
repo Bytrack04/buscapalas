@@ -209,7 +209,7 @@ function describe(p){
   const n = plano(p.nombre), t = (p.tonos||[]).filter(Boolean);
   const uso = /tenis/.test(n) ? "para jugar al tenis"+(/padel/.test(n)?" y al pádel":"") : p.padel ? "para jugar al pádel" : "para entrenar y hacer deporte";
   const colores = t.length && t.length<=6 ? (t.length>1 ? "Colores: "+t.slice(0,-1).join(", ")+" y "+t[t.length-1] : "Color: "+t[0])+". " : p.colores>1 ? "Hay "+p.colores+" colores. " : "";
-  return `${p.titulo}${plano(p.titulo).includes(plano(p.marca)) ? "" : " de "+p.marca}, ${uso}. ${p.para ? "Modelo de "+PARA[p.para].toLowerCase()+". " : ""}${colores}Cuesta ${p.desde?"desde ":""}${eur(p.precio)} en ${p.tienda.replace(/ ES$/,"")}.`;
+  return `${p.titulo}${plano(p.titulo).includes(plano(p.marca)) ? "" : " de "+p.marca}, ${uso}. ${p.para ? "Modelo de "+PARA[p.para].toLowerCase()+". " : ""}${colores}Cuesta ${p.desde?"desde ":""}${eur(p.precio)}.`;
 }
 function abre(p){
   $("ficha-c").innerHTML = `<div class="fi">${foto(p)}<div><span class="brand">${esc(p.marca)}</span><h2 id="ficha-t">${esc(p.titulo)}</h2>
@@ -250,7 +250,7 @@ if (P.length) {
   $("precio").max = PMAX;
   $("oferta-l").hidden = !P.some(p => p.rebaja); // los feeds no siempre traen el precio anterior
   if (matchMedia("(max-width:860px)").matches) $("filtros").open = false;
-  $("upd").textContent = "Precios actualizados: "+Object.entries(window.PRODUCTOS_ACTUALIZADO||{}).map(([t,f])=>t.replace(/ ES$/,"")+", "+f).join("; ")+". El precio final es el que marque la tienda.";
+  $("upd").textContent = "Precios actualizados el "+[...new Set(Object.values(window.PRODUCTOS_ACTUALIZADO||{}))].filter(Boolean).join(" y el ")+". El precio final es el que marque la tienda.";
   document.addEventListener("input", e => {
     const t = e.target, k = t.name || t.id; if (!(k in DEF)) return;
     S[k] = t.type==="checkbox" ? t.checked : t.type==="range" ? +t.value : t.value; ver = PASO;
