@@ -185,12 +185,27 @@ function anadirProducto(mapa, r, nombre, precio, tienda) {
       grupos.set(id, g);
     }
   }
+  // Las tiendas que no vienen en estos feeds conservan sus palas (las de ejemplo, sin enlace, se van)
+  const enFeed = new Set([...grupos.values()].flatMap(g => g.ofertas.map(o => o.tienda)));
+  const archivoPalas = path.join(RAIZ, "palas.js"), antesPalas = { window: {} }; vm.createContext(antesPalas);
+  if (grupos.size && fs.existsSync(archivoPalas)) vm.runInContext(fs.readFileSync(archivoPalas, "utf8"), antesPalas);
+  const conservadas = [];
+  for (const p of antesPalas.window.PALAS || []) {
+    const ofertas = (p.ofertas || []).filter(o => o.enlace && !enFeed.has(o.tienda));
+    if (!ofertas.length || EXCL.has(p.id)) continue;
+    const g = grupos.get(p.id);
+    if (g) g.ofertas.push(...ofertas);
+    else {
+      const precio = Math.min(...ofertas.map(o => o.precio));
+      conservadas.push(Object.assign({ ...p, ofertas, precio, antes: p.antes > precio ? p.antes : 0 }, CORR[p.id] || {}));
+    }
+  }
   const palas = [...grupos.values()].map(g => {
     g.ofertas.sort((a, b) => a.precio - b.precio);
     const precio = g.ofertas[0].precio, c = clasificar(g.textos.join(" "), precio);
     const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", imagen: g.imagen, precio, antes: g.antes > precio ? g.antes : 0, ofertas: g.ofertas };
     return Object.assign(p, CORR[g.id] || {}); // tus correcciones a mano mandan
-  }).sort((a, b) => a.marca.localeCompare(b.marca) || a.precio - b.precio);
+  }).concat(conservadas).sort((a, b) => a.marca.localeCompare(b.marca) || a.precio - b.precio);
   const nuevos = [...otros.values()].filter(p => !EXCL.has(p.id)).map(({ max, colores, ...p }) => ({ ...p, colores: colores.size, desde: max > p.precio }));
   if (!palas.length && !nuevos.length) throw new Error("El feed no tiene palas ni productos de deporte: revisa que sea el feed correcto. No se cambia nada.");
   const hoy = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });

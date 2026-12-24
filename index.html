@@ -212,8 +212,14 @@ const save = () => { try { localStorage.setItem("bp-filtros",JSON.stringify(S));
 const codoOk = p => p.tacto==="blando" || (p.tacto==="medio" && p.peso && p.peso[1]<=370 && p.forma!=="diamante");
 const mejor = p => (p.ofertas||[])[0] || {};
 
+const sinFoto = new Set(); // si la foto de la tienda no carga, se dibuja la pala
+document.addEventListener("error", e => {
+  const id = e.target.dataset && e.target.dataset.foto; if (!id) return;
+  sinFoto.add(id); e.target.outerHTML = racket(P.find(p=>p.id===id));
+}, true);
+const gramos = p => p.peso ? (p.peso[0]===p.peso[1]?p.peso[0]:p.peso[0]+"–"+p.peso[1])+" g" : "";
 function racket(p){
-  if (p.imagen) return `<img src="${esc(p.imagen)}" alt="${esc(p.marca+" "+p.modelo)}" loading="lazy">`;
+  if (p.imagen && !sinFoto.has(p.id)) return `<img src="${esc(p.imagen)}" alt="${esc(p.marca+" "+p.modelo)}" loading="lazy" data-foto="${esc(p.id)}">`;
   const c = BRAND[p.marca] || "#333";
   return `<svg viewBox="0 0 100 160" aria-hidden="true"><use href="#s-${p.forma||"lagrima"}" fill="${c}" stroke="#fff" stroke-width="3"/><use href="#s-${p.forma||"lagrima"}" fill="url(#holes)" transform="translate(50 52) scale(.62) translate(-50 -52)"/><rect x="42" y="118" width="16" height="34" rx="3" fill="#fff" opacity=".9"/><path d="M42 124h16M42 132h16M42 140h16" stroke="${c}" stroke-width="2" opacity=".5"/></svg>`;
 }
@@ -245,7 +251,7 @@ function filtered(){
 function card(p){
   const o = mejor(p), n = (p.ofertas||[]).length;
   const go = o.enlace ? `<a class="go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">Ver en ${esc(o.tienda)}</a>` : `<span class="go off" title="Llegará con el feed de Awin">Enlace pendiente</span>`;
-  const specs = [lab(p.forma), (p.nivel||[]).map(lab).join(" / "), lab(p.juego), p.tacto?"Tacto "+lab(p.tacto).toLowerCase():"", p.peso?(p.peso[0]===p.peso[1]?p.peso[0]:p.peso[0]+"–"+p.peso[1])+" g":""].filter(Boolean);
+  const specs = [lab(p.forma), (p.nivel||[]).map(lab).join(" / "), lab(p.juego), p.tacto?"Tacto "+lab(p.tacto).toLowerCase():"", gramos(p)].filter(Boolean);
   return `<article class="card"><div class="pic">${codoOk(p)?'<span class="tag">Cuida el codo</span>':''}${p.antes>p.precio?`<span class="tag off">-${Math.round(100-p.precio/p.antes*100)} %</span>`:''}${racket(p)}</div>
   <div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.modelo)}</h3></div>
   <div class="specs">${specs.map(s=>`<b>${esc(s)}</b>`).join("")}</div>
@@ -270,7 +276,7 @@ function renderCmp(){
   $("compare").style.display = sel.length>=2 ? "block" : "none";
   if (sel.length<2) return;
   const d = v => v ? esc(v) : "—";
-  const rows = [["Marca",p=>d(p.marca)],["Forma",p=>d(lab(p.forma))],["Nivel",p=>d((p.nivel||[]).map(lab).join(" / "))],["Juego",p=>d(lab(p.juego))],["Tacto",p=>d(lab(p.tacto))],["Peso",p=>p.peso?p.peso[0]+"–"+p.peso[1]+" g":"—"],["Balance",p=>d(lab(p.balance))],["Cara",p=>d(p.cara)],["Núcleo",p=>d(p.nucleo)],["Precio",p=>eur(p.precio)],["Dónde",p=>(p.ofertas||[]).map(o=>o.enlace?`<a href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">${esc(o.tienda)}: ${eur(o.precio)}</a>`:`${esc(o.tienda)}: ${eur(o.precio)}`).join("<br>")]];
+  const rows = [["Marca",p=>d(p.marca)],["Forma",p=>d(lab(p.forma))],["Nivel",p=>d((p.nivel||[]).map(lab).join(" / "))],["Juego",p=>d(lab(p.juego))],["Tacto",p=>d(lab(p.tacto))],["Peso",p=>d(gramos(p))],["Balance",p=>d(lab(p.balance))],["Cara",p=>d(p.cara)],["Núcleo",p=>d(p.nucleo)],["Precio",p=>eur(p.precio)],["Dónde",p=>(p.ofertas||[]).map(o=>o.enlace?`<a href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">${esc(o.tienda)}: ${eur(o.precio)}</a>`:`${esc(o.tienda)}: ${eur(o.precio)}`).join("<br>")]];
   $("ctable").innerHTML = `<thead><tr><th></th>${sel.map(p=>`<th style="color:var(--ink)">${esc(p.modelo)}</th>`).join("")}</tr></thead><tbody>${rows.map(([n,f])=>`<tr><th>${n}</th>${sel.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 }
 chips(); syncUI(); render();
@@ -296,6 +302,8 @@ $("quiz").addEventListener("submit", e => {
   e.preventDefault(); const f = new FormData(e.target);
   S = {...DEF, nivel:[f.get("qn")], juego:[f.get("qj")], codo:f.get("qc")==="si", orden:"rec"};
   if (S.nivel[0]==="iniciacion") S.precio = Math.min(120, PMAX);
+  // Con pocas palas puede no haber ninguna exacta: se afloja el tipo de juego, nunca el codo ni el nivel
+  if (!filtered().length) S.juego = [];
   syncUI(); render(); $("buscador").scrollIntoView({behavior:"smooth"});
 });
 }
