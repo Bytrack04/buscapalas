@@ -1,27 +1,11 @@
-/* Estilo de las guías. Mismos colores y letra que index.html y productos.html. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1626);--panel:light-dark(#ffffff,#122338);--ink:light-dark(#0f1c2e,#e9f0f8);--muted:light-dark(#4d5d72,#9fb0c4);--line:light-dark(#d6dfea,#25405f);--court:light-dark(#1b5fc1,#12407f);--court2:light-dark(#2471d6,#5b9bef);--ball:#d9f24a;--ballink:#1b2a05}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
-nav{background:var(--court);color:#fff}
-nav .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:12px}
-.logo{font:800 26px/1 "Barlow Condensed",sans-serif;text-decoration:none;display:flex;gap:8px;align-items:center}
-.logo i{width:18px;height:18px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 #b6cf2a}
-nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:16px}
-nav ul a{text-decoration:none;opacity:.9;font-weight:500}nav ul a:hover{opacity:1;text-decoration:underline}
-header{background:var(--court);color:#fff}
-header .wrap{padding-block:20px 32px}
-header p{margin:12px 0 0;color:#e3edfb;font-size:15px;max-width:44em}
-h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:18em;text-wrap:balance}
-article,.fin{max-width:720px;margin:0 auto}
-main .wrap{padding-block:32px 48px}
-article h2{font-size:30px;margin:36px 0 10px}
-article p,article ul,article ol{margin:0 0 16px}
-article li{margin-bottom:8px}
-article a:not(.btn){color:var(--court2);text-underline-offset:3px}
+/* Estilo de las guías. Los colores, el menú, el pie y los botones están en base.css. */
+body{font-size:17px;line-height:1.65}
+.texto,.fin{max-width:720px;margin:0 auto}
+main>.wrap{padding-block:32px 56px}
+.texto h2{font-size:32px;margin:36px 0 10px}
+.texto p,.texto ul,.texto ol{margin:0 0 16px}
+.texto li{margin-bottom:8px}
+.texto a:not(.btn){color:var(--court2);text-underline-offset:3px}
 .lead{font-size:20px;line-height:1.5}
 .aviso{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 table{border-collapse:collapse;width:100%;background:var(--panel);margin:0 0 20px;font-size:16px}
@@ -34,31 +18,50 @@ figure strong{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}
 figure span{font-size:14px;line-height:1.35;display:block;color:#e3edfb}
 .tienda{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:24px 0}
 .tienda small{color:var(--muted);font-size:14px}
-.btn{font:600 16px/1.2 Barlow,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--ball);color:var(--ballink);text-decoration:none}
 .palas{list-style:none;padding:0;display:grid;gap:12px}
-article .palas li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.texto .palas li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .palas li>div{grid-column:2}
-.palas img{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px}
+.palas .pic{display:grid;place-items:center;background:var(--foto);border-radius:8px;width:110px;height:110px}.palas .pic img,.palas .pic svg{width:96px;height:96px}
 .palas h3{font-size:23px}
-article .palas p{margin:4px 0 10px;font-size:15px;line-height:1.4;color:var(--muted)}
+.texto .palas p{margin:4px 0 10px;font-size:15px;line-height:1.4;color:var(--muted)}
 .compra{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .compra strong{font:700 26px/1 "Barlow Condensed",sans-serif}
-article .precios{font-size:14px;color:var(--muted);margin-top:-6px}
+.texto .precios{font-size:14px;color:var(--muted);margin-top:-6px}
 .scroll{overflow-x:auto}
 .comparar{table-layout:fixed}
 .comparar tbody th{color:var(--muted);font-weight:600}
 .comparar th:first-child{width:76px}
 .comparar .btn{font-size:15px;padding:8px 12px;text-align:center}
-a:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
 .fin{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;font-size:15px;color:var(--muted)}
 .fin h2{font-size:22px;color:var(--ink);margin-bottom:8px}
 .fin ul{margin:0 0 14px;padding-left:20px}
-.guias{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
-.guias a{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none}
-.guias a:hover{border-color:var(--court2)}
-.guias h2,.guias h3{font-size:25px}
-.guias p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
-footer{background:var(--court);color:#e3edfb;font-size:15px}
-footer .wrap{padding-block:28px;display:grid;gap:10px}
-footer a{color:#fff}
 @media(max-width:600px){.comparar{font-size:14px}.comparar th,.comparar td{padding:8px 6px}.comparar th:first-child{width:56px}.comparar .btn{font-size:14px;padding:6px;width:100%;justify-content:center}th,td{padding:8px}table{font-size:15px}figure{padding:14px 10px}figure svg{height:130px}figure span{font-size:13px}}
+
+/* Página de una pala y listados (palas/) */
+.ficha section,.lista>section{margin-top:44px}
+.ficha h2,.lista h2{font-size:32px;margin-bottom:12px}
+.ficha section>p,.op{max-width:68ch}.ficha p{margin:0 0 10px}
+.alto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.alto .pic{background:linear-gradient(170deg,#e6eefb 62%,#c4d7f7 62.2%);border-radius:14px;height:440px;display:grid;place-items:center;position:relative}
+.alto .pic img,.alto .pic svg{height:340px;width:auto;max-width:92%}
+.alto h1{font-size:clamp(40px,5.6vw,64px)}.alto .brand{display:block;font:600 17px/1.6 Barlow,sans-serif;text-transform:none}
+.ficha dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px 20px;margin:20px 0 24px}
+.ficha dt{font-size:14px;color:var(--muted);line-height:1.3}.ficha dd{margin:0;font-weight:600;font-size:18px;line-height:1.3}
+.alto .compra{justify-content:flex-start;gap:14px 22px}.alto .compra .price{font-size:46px}.alto .compra .btn{min-height:54px;font-size:18px;padding-inline:26px}
+.colores{font-size:15px;color:var(--muted);margin-top:16px!important}
+.src,.precios{font-size:14px;color:var(--muted)}
+.encaja{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.encaja>div{background:var(--soft);border-radius:12px;padding:20px}
+.encaja h2{font-size:26px}.encaja ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.encaja li{padding-left:28px;position:relative;line-height:1.45}
+.encaja li::before{position:absolute;left:0;top:0;font-weight:700}
+.si li::before{content:"✓";color:var(--court2)}.no li::before{content:"✕";color:light-dark(var(--coral),#ff8f78)}
+.regla{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ball),var(--court));position:relative;max-width:640px;margin:20px 12px 6px}
+.regla i{position:absolute;top:-7px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.regla-t{display:flex;justify-content:space-between;max-width:664px;font-size:14px;color:var(--muted)}
+.consejos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 32px;margin:0 0 32px!important}
+.consejos h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;text-transform:none;margin-bottom:4px}.consejos p{margin:0;font-size:16px;line-height:1.5}
+.lista .precios{margin-top:14px}
+.fija{display:none}
+@media(max-width:760px){.alto{grid-template-columns:minmax(0,1fr);gap:20px}.alto .pic{height:300px}.alto .pic img,.alto .pic svg{height:250px}.ficha h2,.lista h2{font-size:28px}.ficha dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ficha dd{font-size:16px}
+.fija{display:flex;position:sticky;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:16px;padding:10px max(4vw,16px) max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}}

@@ -3,234 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buscador de palas de pádel por nivel, forma y precio · Buscapalas</title>
+<title>Qué pala de pádel comprar: buscador por nivel y precio · Buscapalas</title>
 <link rel="canonical" href="https://bytrack04.github.io/buscapalas/">
-<meta name="claude:search" content="Buscador y comparador de palas de pádel en español. Filtras por nivel, forma, tipo de juego, tacto, peso, precio y marca, ves en qué tienda está más barata cada pala, o respondes tres preguntas para que te recomiende palas, y comparas hasta tres modelos en una tabla. Diseño azul pista con acento amarillo pelota y siluetas de palas dibujadas.">
-<meta name="description" content="Encuentra tu pala de pádel ideal: filtra por nivel, forma, peso, tacto y precio, compara modelos y mira el mejor precio en tiendas online.">
-<meta property="og:title" content="Buscapalas · Encuentra tu pala de pádel">
-<meta property="og:description" content="Buscador y comparador de palas de pádel por nivel, forma, peso y precio.">
+<meta name="description" content="Responde cuatro preguntas y te decimos qué pala de pádel te va. Compara modelos por nivel, forma, tacto y precio, y mira dónde comprarlos.">
+<meta property="og:title" content="¿Qué pala de pádel te va?">
+<meta property="og:description" content="Cuatro preguntas y te decimos cuál encaja contigo, con precio.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://bytrack04.github.io/buscapalas/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bytrack04.github.io/buscapalas/img/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Buscapalas","url":"https://bytrack04.github.io/buscapalas/","inLanguage":"es"}</script>
 <style>
-/* VOICE everyday sport tool, energetic but clear
-   IDEA a padel court: blue turf, white lines, yellow ball, the rackets on the wall rack
-   PICTURE the finder itself: a grid of drawn racket silhouettes, shape true to forma
-   COLOUR court blue ground, white lines, ball yellow accent, coral for warnings
-   TYPE Barlow Condensed (scoreboard lettering) + Barlow
-   LAYOUT court band with title and 3-question helper, then filters left / results right; phone: stacked, filters fold */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1626);--panel:light-dark(#ffffff,#122338);--ink:light-dark(#0f1c2e,#e9f0f8);--muted:light-dark(#4d5d72,#9fb0c4);--line:light-dark(#d6dfea,#25405f);--court:light-dark(#1b5fc1,#12407f);--court2:light-dark(#2471d6,#174b93);--ball:#d9f24a;--ballink:#1b2a05;--coral:#e8573f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
-nav{background:var(--court);color:#fff}
-nav .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:12px}
-.logo{font:800 26px/1 "Barlow Condensed",sans-serif;text-decoration:none;display:flex;gap:8px;align-items:center}
-.logo i{width:18px;height:18px;border-radius:50%;background:var(--ball);display:inline-block;box-shadow:inset -3px -3px 0 #b6cf2a}
-nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
-nav ul a{text-decoration:none;opacity:.9;font-weight:500}nav ul a:hover{opacity:1;text-decoration:underline}
-.hero{background:var(--court);color:#fff;position:relative;overflow:hidden}
-.hero svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}
-.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;padding-block:28px 40px;align-items:center}
-.hero h1{font-size:clamp(36px,5vw,52px);font-weight:800}
-.hero p{max-width:34em;margin:12px 0 0;font-size:17px;color:#e3edfb}
-.quiz{background:var(--court2);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:18px}
-.quiz h2{font-size:24px;margin-bottom:10px}
-.q{margin:0 0 12px;border:0;padding:0}.q legend{font-weight:600;margin-bottom:6px;padding:0}
+.hero{background:linear-gradient(#0a2c74,#1553c7 46%);color:#fff;position:relative;overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero>.wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 56px;padding-block:36px 56px;align-items:center}
+.hero h1{font-size:clamp(46px,7.2vw,92px);line-height:.92}
+.hero .wrap>div>p{margin:12px 0 0;font-size:18px;color:#e6efff;max-width:34em}
+.quiz{margin-top:24px;display:grid;gap:14px}
+.q{margin:0;border:0;padding:0}.q legend{font-weight:600;margin-bottom:6px;padding:0}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opts label{cursor:pointer}.opts input{position:absolute;opacity:0;pointer-events:none}
-.opts span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);font-weight:500}
+.opts span{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:8px;border:1.5px solid rgba(255,255,255,.55);background:rgba(10,44,116,.55);font-weight:600}
+.opts span:hover{border-color:#fff}
 .opts input:checked+span{background:var(--ball);color:var(--ballink);border-color:var(--ball)}
 .opts input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
-.btn{font:600 16px/1 Barlow,sans-serif;min-height:44px;padding:12px 20px;border-radius:10px;border:0;cursor:pointer;background:var(--ball);color:var(--ballink)}
-.btn:hover{filter:brightness(1.05)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.btn.ghost{background:transparent;color:inherit;border:1px solid var(--line)}
-main .wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding-block:28px}
-aside{align-self:start;position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-aside h2{font-size:22px;margin-bottom:6px}
-.f{border:0;padding:0;margin:0 0 14px}.f legend,.f>label{display:block;font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.ver{display:none}
+.elegida{background:#fff;color:#0a1c3d;color-scheme:light;border-radius:16px;padding:12px;box-shadow:0 18px 0 -8px rgba(6,18,43,.35)}
+.elegida .pic{display:grid;place-items:center;position:relative;height:280px;border-radius:10px;background:linear-gradient(172deg,#e6eefb 62%,#c4d7f7 62.3%)}
+.elegida .pic img,.elegida .pic svg{height:252px;width:auto;max-width:90%}
+.elegida>div{padding:14px 8px 6px}
+.elegida h2{font-size:38px}.elegida h2 a{text-decoration:none}.elegida h2 a:hover{text-decoration:underline}
+.elegida ul{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:4px;font-size:16px;line-height:1.4}
+.elegida li{padding-left:22px;position:relative}.elegida li::before{content:"✓";position:absolute;left:0;font-weight:700;color:var(--court)}
+.elegida .brand,.elegida small,.elegida s{color:#4a5a78}
+.elegida .compra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.elegida .compra .price{font-size:42px}.elegida .compra .btn{flex:1 1 180px;min-height:52px;font-size:17px}
+.aviso{margin:0 0 8px;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.dos a{display:grid;gap:2px;align-content:start;background:#eaf1fc;border-radius:8px;padding:10px 12px;text-decoration:none;line-height:1.25;font-size:15px}
+.dos a:hover{background:#d5e3fa}.dos strong{font:700 19px/1.1 "Barlow Condensed",sans-serif}.dos span{font-size:14px;color:#4a5a78}
+.todas{display:block;width:100%;margin-top:10px;background:none;border:0;min-height:44px;font:600 16px Barlow,sans-serif;color:var(--court);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sec{padding-block:44px}.sec h2{font-size:clamp(32px,4vw,44px);margin-bottom:18px}
+.formas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.formas a{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:12px;padding:14px 16px;text-decoration:none;font-size:15px;color:var(--court2);line-height:1.3;overflow:hidden}
+.formas svg{height:74px;width:46px;flex:none;transform:rotate(18deg)}.formas span{color:var(--muted)}
+.formas strong{display:block;font:700 24px/1.05 "Barlow Condensed",sans-serif;color:var(--ink)}
+.formas a:hover{background:var(--court);color:var(--ball)}.formas a:hover *{color:#fff}.formas a:hover svg{color:var(--ball)}
+#buscador{border-top:1px solid var(--line)}
+.lay{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding-block:36px 44px}
+aside{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+summary{font:italic 800 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer;min-height:32px}
+details[open] summary{margin-bottom:10px}
+.f{border:0;padding:0;margin:0 0 14px}.f legend,.f>label{display:block;font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{cursor:pointer}.chips input{position:absolute;opacity:0;pointer-events:none}
-.chips span{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+.chips span{display:inline-flex;align-items:center;min-height:38px;padding:4px 12px;border-radius:8px;border:1.5px solid var(--line);font-size:15px}
 .chips input:checked+span{background:var(--court);border-color:var(--court);color:#fff}
-.chips input:focus-visible+span{outline:3px solid var(--ball);outline-offset:2px}
-input[type=search],select{width:100%;font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--court2);outline-offset:2px}
+input[type=search],select{width:100%;font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--court2);height:28px}
 .val{float:right;font-weight:600;white-space:nowrap}
 .check{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--court2)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.bar h2{font-size:30px}.bar select{width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.card .pic{background:linear-gradient(160deg,var(--court2),var(--court));border-radius:10px;height:150px;display:grid;place-items:center;position:relative}
-.card .pic svg{height:132px;width:auto}
-.card .pic img{max-height:140px;max-width:90%;object-fit:contain;background:#fff;border-radius:8px;padding:4px}
-.tag.off{left:auto;right:8px;background:var(--coral);color:#fff}
-.price s{font:400 15px Barlow,sans-serif;color:var(--muted)}
-.tag{position:absolute;left:8px;top:8px;background:var(--ball);color:var(--ballink);font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px}
-.card h3{font-size:22px}.card .brand{color:var(--muted);font-size:14px;font-weight:600}
-.card p{margin:0;font-size:15px;color:var(--muted)}
-.specs{display:flex;flex-wrap:wrap;gap:4px}.specs b{font-weight:500;font-size:13px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--court) 12%,transparent)}
-.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.price{font:700 26px/1 "Barlow Condensed",sans-serif;white-space:nowrap}.price small{font:400 13px Barlow,sans-serif;color:var(--muted)}
-.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ball);color:var(--ballink);font-weight:600;text-decoration:none;white-space:nowrap}
-.go.off{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:500;font-size:14px}
-.cmp{font-size:14px}
-.pic[data-ver]{border:0;width:100%;padding:0;cursor:pointer}
-.card h3 button{all:unset;cursor:pointer}.card h3 button:hover{text-decoration:underline}
-.pic[data-ver]:focus-visible,.card h3 button:focus-visible,.mas:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
-.mas{align-self:start;border:0;background:none;padding:6px 0;color:inherit;font:600 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer}
-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:16px;padding:20px;background:var(--panel);color:var(--ink)}
-dialog::backdrop{background:rgba(5,15,30,.6)}
-.fi{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}
-.fi .pic{background:linear-gradient(160deg,var(--court2),var(--court));border-radius:10px;height:280px;display:grid;place-items:center}
-.fi .pic svg,.fi .pic img{height:240px;max-width:90%;object-fit:contain}.fi .pic img{background:#fff;border-radius:8px;padding:4px}
-.fi .brand{color:var(--muted);font-size:14px;font-weight:600}.fi .brand,.fi h2{padding-right:36px}.fi h2{font-size:30px;margin:2px 0 10px}
-.fi p{margin:12px 0}.fi .src{font-size:13px;color:var(--muted)}
-.op{border-left:3px solid var(--court2);padding:2px 0 2px 12px;margin:14px 0}.op h3{font-size:20px}.op p{margin:6px 0}
-.fi .go{display:flex;justify-content:center;gap:8px;margin-top:8px}
-#cerrar{position:absolute;right:8px;top:8px;z-index:1;width:44px;height:44px;border:0;border-radius:10px;background:var(--panel);color:inherit;font-size:26px;cursor:pointer}
-.empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
-.note{font-size:13px;color:var(--muted);margin-top:14px}
-#tray{position:sticky;bottom:0;z-index:5;background:var(--ink);color:var(--bg);display:none}
-#tray .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px;flex-wrap:wrap}
-#compare{display:none}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--panel);border-radius:14px}
+.cmp{font-size:14px;margin-bottom:-8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:36px}.bar select{width:auto}
+.empty{background:var(--soft);border-radius:12px;padding:28px;text-align:center;grid-column:1/-1}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+#tray{position:sticky;bottom:0;z-index:5;background:var(--deep);color:#fff;display:none}
+#tray .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:10px;flex-wrap:wrap}
+#tray .ghost{border-color:rgba(255,255,255,.6)}
+#compare{display:none;margin-top:32px}#compare h2{font-size:32px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--muted);white-space:nowrap}
-.more-kit{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--court);color:#fff;border-radius:14px;padding:22px;margin-bottom:28px}
-.more-kit h2{font-size:28px}.more-kit p{margin:6px 0 0;max-width:44em}
-.more-kit a{display:inline-flex;align-items:center;text-decoration:none}
-.guias{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin:0 0 16px}
-.guias a{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none}
-.guias a:hover{border-color:var(--court2)}
-.guias h3{font-size:23px}.guias p{margin:0;color:var(--muted);font-size:15px}
-.guide{background:var(--panel);border-block:1px solid var(--line)}
-.guide .wrap{padding-block:40px}
-.guide h2{font-size:clamp(30px,4vw,40px);margin-bottom:18px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
-.cols h3{font-size:22px;margin-bottom:6px;display:flex;gap:10px;align-items:center}
-.cols p{margin:0 0 8px}
+th{font-weight:600;color:var(--muted)}thead th{color:var(--ink)}
+.kit{background:var(--ball);color:var(--ballink)}
+.kit .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;padding-block:32px}
+.kit h2{font-size:clamp(34px,4.4vw,50px)}.kit p{margin:6px 0 0;font-size:17px}
+.kit nav{display:flex;flex-wrap:wrap;gap:8px}.kit .btn{background:var(--deep);color:#fff}.kit .btn:hover{background:var(--court)}
+.guide{background:var(--soft)}
+.guide .wrap{padding-block:44px}.guide h2{font-size:clamp(32px,4vw,44px);margin-bottom:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 36px}
+.cols h3{font-size:24px;margin-bottom:6px;display:flex;gap:10px;align-items:center}.cols p{margin:0}
 .cols svg{width:30px;height:44px;flex:none}
-footer{background:var(--court);color:#e3edfb;font-size:15px}
-footer .wrap{padding-block:28px;display:grid;gap:10px}
-footer a{color:#fff}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}main .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}}
-@media(max-width:600px){.fi{grid-template-columns:minmax(0,1fr);gap:12px}.fi .pic{height:210px}.fi .pic svg,.fi .pic img{height:190px}table{font-size:13px}th,td{padding:6px 4px}.grid{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+@media(max-width:1000px){.formas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero>.wrap,.lay{grid-template-columns:minmax(0,1fr)}.hero>.wrap{padding-block:24px 40px}.lay{gap:18px}.ver{display:flex}aside{position:static;max-height:none;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}details:not([open]) summary{margin:0}}
+@media(max-width:560px){.elegida .pic{height:220px}.elegida .pic img,.elegida .pic svg{height:200px}.opts span{padding:6px 13px}.formas{gap:8px}.formas a{padding:10px 12px;gap:10px;font-size:14px}.formas svg{height:52px;width:32px}.formas strong{font-size:20px}table{font-size:14px}th,td{padding:8px 5px}.cmp{font-size:13px}.sec{padding-block:32px}}
+@media(prefers-reduced-motion:no-preference){.card .pic img,.card .pic svg{transition:transform .2s}.card:hover .pic img,.card:hover .pic svg{transform:scale(1.05) rotate(-3deg)}.elegida.nueva .pic>:last-child{animation:entra .35s ease-out}@keyframes entra{from{transform:translateY(24px) rotate(9deg);opacity:0}}}
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="#"><i></i>Buscapalas</a>
-  <ul><li><a href="#buscador">Buscador</a></li><li><a href="productos.html">Ropa y material</a></li><li><a href="guias/index.html">Guías</a></li><li><a href="legal.html">Aviso legal</a></li></ul>
-</div></nav>
+<!-- MENU -->
 
 <header class="hero">
-  <svg class="lines" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><rect x="40" y="30" width="1120" height="340"/><line x1="600" y1="30" x2="600" y2="370" stroke-width="8"/><line x1="290" y1="30" x2="290" y2="370"/><line x1="910" y1="30" x2="910" y2="370"/><line x1="290" y1="200" x2="910" y2="200"/></g></svg>
+  <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 400H1440V800H0Z" fill="#1a5fdb"/><path d="M330 400H1110L1640 800H-200Z" fill="#2069ea"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".5"><path d="M330 400L-200 800M1110 400L1640 800" stroke-width="7"/><path d="M190 506H1250" stroke-width="5"/><path d="M720 506V800" stroke-width="7"/></g>
+    <g stroke="#9cc0ff" stroke-opacity=".28" stroke-width="3" fill="none"><path d="M330 400V120H1110V400M525 120V400M720 120V400M915 120V400M330 120L0 20M1110 120L1440 20"/></g>
+    <path d="M620 800C640 640 690 560 770 500" fill="none" stroke="#d9f24a" stroke-opacity=".5" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round"/>
+    <ellipse cx="604" cy="792" rx="70" ry="12" fill="#06122b" opacity=".3"/>
+  </svg>
   <div class="wrap">
     <div>
-      <h1>Encuentra tu pala de pádel en un minuto</h1>
-      <p>Filtra las palas por nivel, forma, peso, tacto y precio. Compara hasta tres y mira en qué tienda está más barata.</p>
+      <h1>¿Qué pala de pádel te va?</h1>
+      <p>Contesta y te enseñamos la que encaja contigo. Cambia una respuesta y cambia la pala.</p>
+      <form class="quiz" id="quiz">
+        <fieldset class="q"><legend>¿Cuál es tu nivel?</legend><div class="opts"><label><input type="radio" name="nivel" value="iniciacion" checked><span>Empiezo</span></label><label><input type="radio" name="nivel" value="intermedio"><span>Intermedio</span></label><label><input type="radio" name="nivel" value="avanzado"><span>Avanzado</span></label></div></fieldset>
+        <fieldset class="q"><legend>¿Cómo te gusta jugar?</legend><div class="opts"><label><input type="radio" name="juego" value="control" checked><span>Colocar la bola</span></label><label><input type="radio" name="juego" value="polivalente"><span>Un poco de todo</span></label><label><input type="radio" name="juego" value="potencia"><span>Rematar fuerte</span></label></div></fieldset>
+        <fieldset class="q"><legend>¿Te molesta el codo o el hombro?</legend><div class="opts"><label><input type="radio" name="codo" value="" checked><span>No</span></label><label><input type="radio" name="codo" value="si"><span>Sí</span></label></div></fieldset>
+        <fieldset class="q"><legend>¿Cuánto quieres gastar?</legend><div class="opts"><label><input type="radio" name="tope" value="80"><span>Hasta 80 €</span></label><label><input type="radio" name="tope" value="150"><span>Hasta 150 €</span></label><label><input type="radio" name="tope" value="250"><span>Hasta 250 €</span></label><label><input type="radio" name="tope" value="" checked><span>Me da igual</span></label></div></fieldset>
+        <a class="btn ver" href="#elegida">Ver mi pala</a>
+      </form>
     </div>
-    <form class="quiz" id="quiz">
-      <h2>¿No sabes por dónde empezar?</h2>
-      <fieldset class="q"><legend>¿Cuál es tu nivel?</legend><div class="opts">
-        <label><input type="radio" name="qn" value="iniciacion" checked><span>Empiezo</span></label>
-        <label><input type="radio" name="qn" value="intermedio"><span>Intermedio</span></label>
-        <label><input type="radio" name="qn" value="avanzado"><span>Avanzado</span></label></div></fieldset>
-      <fieldset class="q"><legend>¿Cómo te gusta jugar?</legend><div class="opts">
-        <label><input type="radio" name="qj" value="control" checked><span>Colocar la bola</span></label>
-        <label><input type="radio" name="qj" value="polivalente"><span>Un poco de todo</span></label>
-        <label><input type="radio" name="qj" value="potencia"><span>Rematar fuerte</span></label></div></fieldset>
-      <fieldset class="q"><legend>¿Tienes molestias en el codo u hombro?</legend><div class="opts">
-        <label><input type="radio" name="qc" value="no" checked><span>No</span></label>
-        <label><input type="radio" name="qc" value="si"><span>Sí</span></label></div></fieldset>
-      <button class="btn" type="submit">Ver mis palas</button>
-    </form>
+    <section class="elegida" id="elegida" aria-live="polite" aria-label="La pala que te recomendamos"></section>
   </div>
 </header>
 
-<main id="buscador"><div class="wrap">
-  <aside>
-    <h2>Filtros</h2>
-    <div class="f"><label for="q">Buscar modelo o marca</label><input type="search" id="q" placeholder="Ej.: Nox, Vertex…"></div>
+<main>
+<section class="sec wrap">
+  <h2>Ve directo a lo tuyo</h2>
+  <div class="formas">
+    <!-- ATAJOS -->
+  </div>
+</section>
+
+<section id="buscador"><div class="wrap lay">
+  <aside><details id="filtros" open>
+    <summary>Filtros</summary>
+    <div class="f"><label for="q">Buscar modelo o marca</label><input type="search" id="q" placeholder="Ej.: Metalbone, Drive…"></div>
     <fieldset class="f"><legend>Nivel</legend><div class="chips" id="f-nivel"></div></fieldset>
     <fieldset class="f"><legend>Forma</legend><div class="chips" id="f-forma"></div></fieldset>
     <fieldset class="f"><legend>Tipo de juego</legend><div class="chips" id="f-juego"></div></fieldset>
     <fieldset class="f"><legend>Tacto</legend><div class="chips" id="f-tacto"></div></fieldset>
-    <div class="f"><label for="peso">Peso máximo <span class="val" id="pesov"></span></label><input type="range" id="peso" min="345" max="375" step="5"></div>
     <div class="f"><label for="precio">Precio máximo <span class="val" id="preciov"></span></label><input type="range" id="precio" min="50" max="250" step="10"></div>
+    <div class="f"><label for="peso">Peso máximo <span class="val" id="pesov"></span></label><input type="range" id="peso" min="345" max="375" step="5"></div>
     <div class="f"><label for="marca">Marca</label><select id="marca"><option value="">Todas</option></select></div>
     <label class="check"><input type="checkbox" id="codo"> Cuida el codo (blandas y ligeras)</label>
     <button class="btn ghost" type="button" id="reset" style="width:100%;margin-top:8px">Quitar filtros</button>
-  </aside>
-  <section>
+  </details></aside>
+  <div>
     <div class="bar"><h2 id="count" aria-live="polite"></h2>
       <label>Ordenar por <select id="orden"><option value="rec">Recomendadas</option><option value="pa">Precio: de menor a mayor</option><option value="pd">Precio: de mayor a menor</option><option value="peso">Más ligeras</option></select></label></div>
     <div class="grid" id="grid"></div>
     <button class="btn ghost" type="button" id="more" style="display:none;width:100%;margin-top:16px"></button>
     <p class="note" id="upd"></p>
-    <section id="compare" style="margin-top:28px"><h2 style="font-size:30px;margin-bottom:12px">Comparativa</h2><div class="scroll"><table id="ctable"></table></div></section>
-  </section>
-</div></main>
+    <section id="compare"><h2>Comparativa</h2><div class="scroll"><table id="ctable"></table></div></section>
+  </div>
+</div></section>
 
-<dialog id="ficha" aria-labelledby="ficha-t"><button type="button" id="cerrar" aria-label="Cerrar">×</button><div id="ficha-c"></div></dialog>
+<div id="tray"><div class="wrap"><span id="traytxt" role="status"></span><span><button class="btn" type="button" id="seecmp">Ver comparativa</button> <button class="btn ghost" type="button" id="clrcmp">Vaciar</button></span></div></div>
 
-<div id="tray"><div class="wrap"><span id="traytxt"></span><span><button class="btn" type="button" id="seecmp">Ver comparativa</button> <button class="btn ghost" type="button" id="clrcmp" style="color:inherit;border-color:currentColor">Vaciar</button></span></div></div>
+<section class="kit"><div class="wrap"><div><h2>Completa tu equipo</h2><p>Lo que va contigo a la pista además de la pala.</p></div><nav aria-label="Equipo"><a class="btn" href="equipo/zapatillas-de-padel.html">Zapatillas</a><a class="btn" href="equipo/paleteros-y-mochilas-de-padel.html">Paleteros</a><a class="btn" href="equipo/ropa-de-padel.html">Ropa</a><a class="btn" href="productos.html">Todo el material</a></nav></div></section>
 
-<div class="wrap"><section class="more-kit"><div><h2>Completa tu equipo</h2><p>Zapatillas, paleteros, pelotas, grips, ropa y material para entrenar.</p></div><a class="btn" href="productos.html">Ver ropa y material</a></section></div>
-
-<div class="wrap"><section style="margin-bottom:36px">
-  <h2 style="font-size:30px;margin-bottom:12px">Guías de pádel</h2>
+<section class="sec wrap">
+  <h2>Guías de pádel</h2>
   <div class="guias">
     <!-- GUIAS -->
   </div>
-  <a href="guias/index.html">Ver todas las guías</a>
-</section></div>
+  <p style="margin:18px 0 0"><a class="btn ghost" href="guias/index.html">Ver todas las guías</a></p>
+</section>
 
 <section class="guide" id="guia"><div class="wrap">
   <h2>Cómo elegir pala de pádel: lo que de verdad importa</h2>
   <div class="cols">
-    <div><h3><svg viewBox="0 0 100 160"><use href="#s-redonda" fill="var(--court2)"/></svg>Forma redonda</h3><p>El punto dulce está en el centro y es grande, así que perdona los golpes mal centrados. Da más control y es la mejor opción para empezar o para jugadores de drive.</p></div>
-    <div><h3><svg viewBox="0 0 100 160"><use href="#s-lagrima" fill="var(--court2)"/></svg>Forma lágrima</h3><p>El término medio: algo más de pegada que la redonda sin perder demasiado control. Va bien a casi todos los jugadores de nivel intermedio.</p></div>
-    <div><h3><svg viewBox="0 0 100 160"><use href="#s-diamante" fill="var(--court2)"/></svg>Forma diamante</h3><p>El peso se concentra arriba y el punto dulce es pequeño y alto. Máxima potencia en el remate, pero exige técnica y castiga más el brazo.</p></div>
+    <div><h3><svg viewBox="0 0 100 160" aria-hidden="true"><path d="M50 8C79 8 94 30 94 56C94 82 74 99 59 106L58 152H42L41 106C26 99 6 82 6 56C6 30 21 8 50 8Z" fill="var(--court2)"/></svg>Forma redonda</h3><p>El punto dulce está en el centro y es grande, así que perdona los golpes mal centrados. Da más control y es la mejor opción para empezar o para jugadores de drive.</p></div>
+    <div><h3><svg viewBox="0 0 100 160" aria-hidden="true"><path d="M50 5C73 5 92 18 93 44C94 72 72 96 59 106L58 152H42L41 106C28 96 6 72 7 44C8 18 27 5 50 5Z" fill="var(--court2)"/></svg>Forma lágrima</h3><p>El término medio: algo más de pegada que la redonda sin perder demasiado control. Va bien a casi todos los jugadores de nivel intermedio.</p></div>
+    <div><h3><svg viewBox="0 0 100 160" aria-hidden="true"><path d="M50 4C60 4 88 16 94 38C98 58 76 92 59 106L58 152H42L41 106C24 92 2 58 6 38C12 16 40 4 50 4Z" fill="var(--court2)"/></svg>Forma diamante</h3><p>El peso se concentra arriba y el punto dulce es pequeño y alto. Máxima potencia en el remate, pero exige técnica y castiga más el brazo.</p></div>
     <div><h3>Peso y balance</h3><p>La mayoría pesa entre 355 y 375 g. Menos peso significa más manejabilidad y menos carga para el brazo. Un balance alto (peso en la cabeza) da potencia; uno bajo, control.</p></div>
     <div><h3>Tacto y núcleo</h3><p>Una goma blanda (EVA soft o foam) da salida de bola y absorbe vibraciones. Una goma dura da precisión y potencia a quien pega fuerte, pero es menos cómoda.</p></div>
     <div><h3>Material de la cara</h3><p>La fibra de vidrio es más flexible y barata. El carbono (3K, 12K, 18K) es más rígido y duradero, y aparece en las palas de gama media y alta.</p></div>
   </div>
 </div></section>
 
-<footer><div class="wrap">
-  <strong>Buscapalas</strong>
-  <span>Algunos enlaces de esta web son enlaces de afiliado: si compras a través de ellos, la tienda nos paga una pequeña comisión sin que a ti te cueste más. Así mantenemos el buscador gratis.</span>
-  <span>Precios y características orientativos; el precio final es el que marque la tienda. <a href="legal.html">Aviso legal, privacidad y cookies</a></span>
-</div></footer>
+</main>
+<!-- PIE -->
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <path id="s-redonda" d="M50 8C79 8 94 30 94 56C94 82 74 99 59 106L58 152H42L41 106C26 99 6 82 6 56C6 30 21 8 50 8Z"/>
-  <path id="s-lagrima" d="M50 5C73 5 92 18 93 44C94 72 72 96 59 106L58 152H42L41 106C28 96 6 72 7 44C8 18 27 5 50 5Z"/>
-  <path id="s-diamante" d="M50 4C60 4 88 16 94 38C98 58 76 92 59 106L58 152H42L41 106C24 92 2 58 6 38C12 16 40 4 50 4Z"/>
-  <pattern id="holes" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="2" fill="rgba(0,0,0,.28)"/></pattern>
-</defs></svg>
-
-<script src="config.js"></script>
 <script src="palas.js"></script>
 <script src="opiniones.js"></script>
+<script src="js/comun.js"></script>
 <script>
 {
-const P = window.PALAS || [];
-const L = {iniciacion:"Iniciación",intermedio:"Intermedio",avanzado:"Avanzado",redonda:"Redonda",lagrima:"Lágrima",diamante:"Diamante",control:"Control",polivalente:"Polivalente",potencia:"Potencia",blando:"Blando",medio:"Medio",duro:"Duro",bajo:"Bajo",alto:"Alto"};
-const lab = v => L[v] || "";
-const BRAND = {"Nox":"#e23b2e","Bullpadel":"#1d1d1d","Adidas":"#2b2b2b","Head":"#1e88e5","Babolat":"#f2c200","Siux":"#7b2fd0","Starvie":"#0aa37f","Wilson":"#d0021b","Drop Shot":"#ff7a00","Vibor-A":"#2f8f2f","Black Crown":"#111","Royal Padel":"#b8860b"};
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur = n => (Math.round(n*100)/100).toLocaleString("es-ES",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+const P = window.PALAS || [], {L, lab, esc, eur, gramos, codoOk} = BP;
 const $ = id => document.getElementById(id);
 const GROUPS = {nivel:["iniciacion","intermedio","avanzado"],forma:["redonda","lagrima","diamante"],juego:["control","polivalente","potencia"],tacto:["blando","medio","duro"]};
 const PMAX = Math.max(250, Math.ceil(Math.max(0,...P.map(p=>p.precio))/50)*50), PASO = 24;
@@ -239,20 +197,30 @@ const DEF = {q:"",nivel:[],forma:[],juego:[],tacto:[],peso:375,precio:PMAX,marca
 let S = {...DEF}, cmp = [], ver = PASO;
 try { const s = JSON.parse(localStorage.getItem("bp-filtros")||"null"); if (s) S = {...DEF,...s,precio:Math.min(s.precio??PMAX,PMAX)}; cmp = JSON.parse(localStorage.getItem("bp-cmp")||"[]").filter(k=>P.some(p=>p.id===k)); } catch(e) {}
 const save = () => { try { localStorage.setItem("bp-filtros",JSON.stringify(S)); localStorage.setItem("bp-cmp",JSON.stringify(cmp)); } catch(e) {} };
-const codoOk = p => p.tacto==="blando" || (p.tacto==="medio" && p.peso && p.peso[1]<=370 && p.forma!=="diamante");
-const mejor = p => (p.ofertas||[])[0] || {};
 
-const sinFoto = new Set(); // si la foto de la tienda no carga, se dibuja la pala
-document.addEventListener("error", e => {
-  const id = e.target.dataset && e.target.dataset.foto; if (!id) return;
-  sinFoto.add(id); e.target.outerHTML = racket(P.find(p=>p.id===id));
-}, true);
-const gramos = p => p.peso ? (p.peso[0]===p.peso[1]?p.peso[0]:p.peso[0]+"–"+p.peso[1])+" g" : "";
-function racket(p){
-  if (p.imagen && !sinFoto.has(p.id)) return `<img src="${esc(p.imagen)}" alt="${esc(p.marca+" "+p.modelo)}" loading="lazy" data-foto="${esc(p.id)}">`;
-  const c = BRAND[p.marca] || "#333";
-  return `<svg viewBox="0 0 100 160" aria-hidden="true"><use href="#s-${p.forma||"lagrima"}" fill="${c}" stroke="#fff" stroke-width="3"/><use href="#s-${p.forma||"lagrima"}" fill="url(#holes)" transform="translate(50 52) scale(.62) translate(-50 -52)"/><rect x="42" y="118" width="16" height="34" rx="3" fill="#fff" opacity=".9"/><path d="M42 124h16M42 132h16M42 140h16" stroke="${c}" stroke-width="2" opacity=".5"/></svg>`;
+/* Recomendación de la portada: cambia con cada respuesta */
+function elige(ev){
+  const f = new FormData($("quiz")), r = {nivel:f.get("nivel"), juego:f.get("juego"), codo:!!f.get("codo"), tope:+f.get("tope")};
+  const {mejor:p, menos, mas, pasado, total} = BP.recomendar(P, r, window.OPINIONES), caja = $("elegida");
+  if (!p) { caja.innerHTML = '<div><h2>No hay ninguna así ahora</h2><p>Prueba a cambiar el nivel o la respuesta del codo.</p></div>'; return; }
+  const otra = (q,t) => q ? `<a href="palas/${esc(q.id)}.html"><span>${t}</span><strong>${esc(q.modelo)}</strong><b>${eur(q.precio)}</b></a>` : "";
+  const url = `palas/${esc(p.id)}.html`;
+  caja.innerHTML = `<a class="pic" href="${url}" tabindex="-1" aria-hidden="true">${BP.etiquetas(p)}${BP.foto(p,true)}</a><div>
+    ${pasado?`<p class="aviso">No hay ninguna por menos de ${r.tope} €. La más barata que encaja es esta:</p>`:""}<div class="brand">${esc(p.marca)}</div><h2><a href="${url}">${esc(p.modelo)}</a></h2>
+    <ul>${BP.motivos(p,r).map(m=>`<li>${m}</li>`).join("")}</ul>
+    <div class="compra">${BP.precio(p)}${BP.boton(p)}</div>
+    ${menos||mas?`<div class="dos">${otra(menos,"Si quieres gastar menos")}${otra(mas,"Si puedes gastar más")}</div>`:""}
+    ${total>1?'<button type="button" class="todas" id="todas">Ver todas las que encajan</button>':""}</div>`;
+  if (ev) { caja.classList.remove("nueva"); void caja.offsetWidth; caja.classList.add("nueva"); }
 }
+function verTodas(){
+  const f = new FormData($("quiz"));
+  S = {...DEF, nivel:[f.get("nivel")], juego:[f.get("juego")], codo:!!f.get("codo"), precio:+f.get("tope")||PMAX};
+  // Si exactas hay muy pocas se afloja el tipo de juego, nunca el codo ni el nivel
+  if (filtered().length < 4) S.juego = [];
+  syncUI(); render(); $("buscador").scrollIntoView();
+}
+
 function chips(){
   for (const g in GROUPS) $("f-"+g).innerHTML = GROUPS[g].map(v=>`<label><input type="checkbox" data-g="${g}" value="${v}"><span>${L[v]}</span></label>`).join("");
   [...new Set(P.map(p=>p.marca))].sort().forEach(m=>{ const o=document.createElement("option"); o.value=m; o.textContent=m; $("marca").append(o); });
@@ -275,45 +243,10 @@ function filtered(){
   if (S.orden==="pa") r.sort((a,b)=>a.precio-b.precio);
   else if (S.orden==="pd") r.sort((a,b)=>b.precio-a.precio);
   else if (S.orden==="peso") r.sort((a,b)=>(a.peso?a.peso[0]:999)-(b.peso?b.peso[0]:999));
-  else r.sort((a,b)=>score(b)-score(a));
+  else r = BP.sinRepetir(r.sort((a,b)=>score(b)-score(a))); // los otros colores del mismo modelo, al final
   return r;
 }
-function card(p){
-  const o = mejor(p), n = (p.ofertas||[]).length;
-  const go = o.enlace ? `<a class="go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">Ver en ${esc(o.tienda)}</a>` : `<span class="go off" title="Llegará con el feed de Awin">Enlace pendiente</span>`;
-  const specs = [lab(p.forma), (p.nivel||[]).map(lab).join(" / "), lab(p.juego), p.tacto?"Tacto "+lab(p.tacto).toLowerCase():"", gramos(p)].filter(Boolean);
-  return `<article class="card"><button type="button" class="pic" data-ver="${esc(p.id)}" aria-label="Ver ficha de ${esc(p.marca+" "+p.modelo)}">${codoOk(p)?'<span class="tag">Cuida el codo</span>':''}${p.antes>p.precio?`<span class="tag off">-${Math.round(100-p.precio/p.antes*100)} %</span>`:''}${racket(p)}</button>
-  <div><div class="brand">${esc(p.marca)}</div><h3><button type="button" data-ver="${esc(p.id)}">${esc(p.modelo)}</button></h3></div>
-  <div class="specs">${specs.map(s=>`<b>${esc(s)}</b>`).join("")}</div>
-  ${p.nota?`<p>${esc(p.nota)}</p>`:""}
-  <button type="button" class="mas" data-ver="${esc(p.id)}">Ver ficha</button>
-  <div class="foot"><span class="price">${n>1?"<small>desde </small>":""}${eur(p.precio)}${p.antes>p.precio?` <s>${eur(p.antes)}</s>`:""}${n>1?`<small> en ${n} tiendas</small>`:""}</span>${go}</div>
-  <label class="check cmp"><input type="checkbox" data-cmp="${esc(p.id)}" ${cmp.includes(p.id)?"checked":""}> Comparar</label></article>`;
-}
-// Sin descripción de la tienda se escribe una con los datos de la pala. El tacto, el juego y el balance no entran: algunos son deducidos.
-function describe(p){
-  const min = s => s[0].toLowerCase()+s.slice(1), pega = [p.cara?"cara de "+min(p.cara):"", p.nucleo?"núcleo de "+p.nucleo.toLowerCase().replace(/eva/,"EVA"):""].filter(Boolean).join(" y ");
-  return `Pala de pádel ${p.marca} ${p.modelo}${p.forma?" de forma "+lab(p.forma).toLowerCase():""}${pega?", con "+pega:""}. ${p.peso?"Pesa "+gramos(p).replace("–"," a ").replace(/^(\d+) a/,"de $1 a")+". ":""}${p.nota?p.nota+" ":""}Cuesta ${eur(p.precio)}.`;
-}
-// Resumen de opiniones publicadas, con su fuente (opiniones.js). Sin opiniones no se muestra nada.
-function opinion(p){
-  const o = (window.OPINIONES||{})[p.id]; if (!o) return "";
-  return `<div class="op"><h3>${o.jugadores?"Lo que dicen los jugadores":"Lo que dicen los análisis"}</h3><p><strong>Lo bueno:</strong> ${esc(o.bueno)}</p><p><strong>Lo malo:</strong> ${esc(o.malo)}</p>
-    <p class="src">${o.jugadores?`Resumen de ${o.jugadores} opiniones de jugadores en`:"Resumen del análisis de"} <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.fuente)}</a>, leído el ${esc(o.fecha)}.</p></div>`;
-}
-function abre(p){
-  const datos = [["Forma",lab(p.forma)],["Peso",gramos(p)],["Cara",p.cara],["Núcleo",p.nucleo]].filter(d=>d[1]);
-  const orienta = [(p.nivel||[]).length?"Nivel "+p.nivel.map(lab).join(" / ").toLowerCase():"", p.juego?"Juego: "+lab(p.juego).toLowerCase():"", p.tacto?"Tacto "+lab(p.tacto).toLowerCase():"", p.balance?"Balance "+lab(p.balance).toLowerCase():""].filter(Boolean);
-  $("ficha-c").innerHTML = `<div class="fi"><div class="pic">${racket(p)}</div><div><div class="brand">${esc(p.marca)}</div><h2 id="ficha-t">${esc(p.modelo)}</h2>
-    <p>${esc(p.desc||describe(p))}</p>${p.desc?`<p class="src">Descripción de ${esc(mejor(p).tienda||"la tienda")}</p>`:""}
-    ${datos.length?`<div class="specs">${datos.map(d=>`<b>${d[0]}: ${esc(d[1])}</b>`).join("")}</div>`:""}
-    ${orienta.length?`<p class="src">Para quién es: ${esc(orienta.join(" · "))}</p>`:""}
-    ${opinion(p)}
-    <span class="price">${eur(p.precio)}${p.antes>p.precio?` <s>${eur(p.antes)}</s>`:""}</span>
-    ${(p.ofertas||[]).filter(o=>o.enlace).map(o=>`<a class="go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">Ver en ${esc(o.tienda)}${p.ofertas.length>1?" · "+eur(o.precio):""}</a>`).join("")}</div></div>`;
-  $("ficha").showModal(); $("ficha").scrollTop = 0;
-  history.pushState({ficha:1},""); // así el botón de atrás del móvil cierra la ficha y no la página
-}
+const card = p => BP.tarjeta(p, "palas/", `<label class="check cmp"><input type="checkbox" data-cmp="${esc(p.id)}" ${cmp.includes(p.id)?"checked":""}> Comparar</label>`);
 function render(keep){
   if (!keep) ver = PASO;
   const r = filtered();
@@ -332,9 +265,10 @@ function renderCmp(){
   if (sel.length<2) return;
   const d = v => v ? esc(v) : "—";
   const rows = [["Marca",p=>d(p.marca)],["Forma",p=>d(lab(p.forma))],["Nivel",p=>d((p.nivel||[]).map(lab).join(" / "))],["Juego",p=>d(lab(p.juego))],["Tacto",p=>d(lab(p.tacto))],["Peso",p=>d(gramos(p))],["Balance",p=>d(lab(p.balance))],["Cara",p=>d(p.cara)],["Núcleo",p=>d(p.nucleo)],["Precio",p=>eur(p.precio)],["Dónde",p=>(p.ofertas||[]).map(o=>o.enlace?`<a href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">${esc(o.tienda)}: ${eur(o.precio)}</a>`:`${esc(o.tienda)}: ${eur(o.precio)}`).join("<br>")]];
-  $("ctable").innerHTML = `<thead><tr><th></th>${sel.map(p=>`<th style="color:var(--ink)">${esc(p.modelo)}</th>`).join("")}</tr></thead><tbody>${rows.map(([n,f])=>`<tr><th>${n}</th>${sel.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("ctable").innerHTML = `<thead><tr><th></th>${sel.map(p=>`<th><a href="palas/${esc(p.id)}.html">${esc(p.modelo)}</a></th>`).join("")}</tr></thead><tbody>${rows.map(([n,f])=>`<tr><th>${n}</th>${sel.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 }
-chips(); syncUI(); render();
+if (matchMedia("(max-width:860px)").matches) $("filtros").open = false;
+chips(); syncUI(); render(); elige();
 $("upd").textContent = window.PALAS_ACTUALIZADO ? "Precios actualizados el "+window.PALAS_ACTUALIZADO+". El precio final es el que marque la tienda." : "Datos y precios orientativos. Comprueba el precio final en la tienda.";
 
 document.addEventListener("change", e => {
@@ -349,22 +283,13 @@ $("peso").addEventListener("input", e=>{S.peso=+e.target.value; render();});
 $("precio").addEventListener("input", e=>{S.precio=+e.target.value; render();});
 const reset = () => { S={...DEF}; syncUI(); render(); };
 $("reset").addEventListener("click", reset);
-$("cerrar").addEventListener("click", () => $("ficha").close());
-$("ficha").addEventListener("click", e => { if (e.target===$("ficha")) $("ficha").close(); });
-$("ficha").addEventListener("close", () => { if (history.state && history.state.ficha) history.back(); });
-addEventListener("popstate", () => { if ($("ficha").open) $("ficha").close(); });
-$("grid").addEventListener("click", e => { const v = e.target.closest("[data-ver]"); if (v) return abre(P.find(p=>p.id===v.dataset.ver)); if (e.target.closest("[data-reset]")) reset(); });
+$("grid").addEventListener("click", e => { if (e.target.closest("[data-reset]")) reset(); });
 $("more").addEventListener("click", () => { ver += PASO; render(true); });
 $("seecmp").addEventListener("click", () => { if (cmp.length<2){ $("traytxt").textContent="Elige al menos 2 palas para comparar"; return; } $("compare").scrollIntoView({behavior:"smooth"}); });
 $("clrcmp").addEventListener("click", () => { cmp=[]; render(true); });
-$("quiz").addEventListener("submit", e => {
-  e.preventDefault(); const f = new FormData(e.target);
-  S = {...DEF, nivel:[f.get("qn")], juego:[f.get("qj")], codo:f.get("qc")==="si", orden:"rec"};
-  if (S.nivel[0]==="iniciacion") S.precio = Math.min(120, PMAX);
-  // Con pocas palas puede no haber ninguna exacta: se afloja el tipo de juego, nunca el codo ni el nivel
-  if (!filtered().length) S.juego = [];
-  syncUI(); render(); $("buscador").scrollIntoView({behavior:"smooth"});
-});
+$("quiz").addEventListener("change", elige);
+$("quiz").addEventListener("submit", e => e.preventDefault());
+$("elegida").addEventListener("click", e => { if (e.target.id==="todas") verTodas(); });
 }
 </script>
 </body>

@@ -2,7 +2,7 @@
 
 Web de afiliados de pádel con buscador de palas y sección de ropa, material y accesorios.
 
-- `index.html`: la web (buscador, asistente, comparador, guía y ficha de cada pala).
+- `index.html`: la web (preguntas con pala recomendada, buscador y comparador).
 - `productos.html`: ropa, zapatillas, paleteros, pelotas y material de deporte, por categorías, con ficha de cada producto.
 - `legal.html`: aviso legal, privacidad y cookies.
 - `config.js`: tus correcciones a mano (CORRECCIONES, EXCLUIR, CATEGORIAS_TIENDA) y TIENDAS, la lista de tiendas de Awin en las que estás aprobado: las demás se ignoran. Es el único archivo que tocas.
@@ -13,9 +13,14 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `contenido/guias/`: un archivo por guía. Si la `fecha` es futura, sale sola ese día. Pueden enseñar palas de `palas.js` con su precio al día (las instrucciones están al principio de `crear-web.js`).
 - `herramientas/crear-web.js`: prepara la web (guías, portada y `sitemap.xml`) en `_site`. Con `--todas` incluye las guías programadas.
 - `googled9c988d03aa6d5a5.html`: demuestra a Google Search Console que la web es tuya. No lo borres.
-- `css/guias.css`: el estilo de las guías.
+- `contenido/categorias-palas.js`: textos y filtros de los listados de palas (principiantes, control, diamante...).
+- `herramientas/paginas-palas.js`: crea la página de cada pala y esos listados. Lo usa `crear-web.js`.
+- `js/comun.js`: tarjeta de pala, recomendación y palas parecidas; lo comparten la portada y las páginas creadas. `js/equipo.js`: lo mismo para ropa y material.
+- `css/base.css`: colores, letra, menú, pie, botones y tarjetas de toda la web. `css/guias.css`: guías y páginas de palas.
+- `img/`: icono e imagen que sale al compartir la web.
 - `.github/workflows/actualizar-palas.yml`: cada día a las 6:00 descarga los feeds y publica la web en GitHub Pages.
 
 Las URLs de los feeds de Awin se guardan en el secreto `AWIN_FEEDS` del repositorio (una por línea). Nunca las pongas en un archivo: llevan tu clave de Awin.
 
 Probar en tu ordenador: `node herramientas/importar-feed.js herramientas/feed-ejemplo.csv`
+Ver la web entera: `node herramientas/crear-web.js` y abre `_site/index.html` (en `index.html` faltan el menú, el pie y los accesos, que se añaden ahí).
