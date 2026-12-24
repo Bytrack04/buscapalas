@@ -108,7 +108,7 @@ dialog::backdrop{background:rgba(5,15,30,.6)}
 
 <section class="shop" id="tienda" hidden><div class="wrap">
   <h2 id="tienda-t"></h2>
-  <div id="tiles"></div>
+  <div id="tiles" data-medir="ropa-y-material-secciones"></div>
   <p id="tienda-n"></p>
 </div></section>
 
@@ -117,6 +117,7 @@ dialog::backdrop{background:rgba(5,15,30,.6)}
 <script src="config.js"></script>
 <script src="productos.js"></script>
 <script src="js/equipo.js"></script>
+<script src="js/medir.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -130,7 +131,7 @@ if (T && T.categorias.length) {
   $("tienda").hidden = false;
   $("tienda-t").textContent = "¿No lo encuentras? Hay más pádel en "+T.tienda;
   $("tienda-n").textContent = "Se abre la tienda de "+T.tienda+" en esa sección. Son enlaces de afiliado.";
-  $("tiles").innerHTML = T.categorias.map(c => `<a href="${esc("https://www.awin1.com/cread.php?awinmid="+T.awinmid+"&awinaffid="+T.awinaffid+"&ued="+encodeURIComponent(c.url))}" target="_blank" rel="sponsored noopener" title="${esc(c.texto)}">${esc(c.nombre)}</a>`).join("");
+  $("tiles").innerHTML = T.categorias.map(c => `<a href="${esc("https://www.awin1.com/cread.php?awinmid="+T.awinmid+"&awinaffid="+T.awinaffid+"&ued="+encodeURIComponent(c.url))}" target="_blank" rel="sponsored noopener" data-producto="seccion ${esc(c.nombre)}" title="${esc(c.texto)}">${esc(c.nombre)}</a>`).join("");
 }
 
 /* Catálogo de los feeds (los nombres y las categorías se preparan en js/equipo.js) */
@@ -152,7 +153,7 @@ function filtra(){
 const foto = p => `<span class="pic">${p.rebaja?`<span class="tag off">-${Math.round(p.rebaja*100)} %</span>`:""}${p.imagen?`<img src="${esc(p.imagen)}" alt="" loading="lazy">`:"Sin foto"}</span>`;
 const datos = p => [PARA[p.para], p.colores>1?p.colores+" colores":""].filter(Boolean).map(x=>`<b>${x}</b>`).join("");
 const precio = p => `<span class="price">${p.desde?"<small>desde </small>":""}${eur(p.precio)}${p.rebaja?` <s>${eur(p.antes)}</s>`:""}</span>`;
-const boton = p => `<a class="btn" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/,""))}</a>`;
+const boton = p => `<a class="btn" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/,""))}</a>`;
 const card = p => `<article class="card"><button type="button" class="ver" data-id="${esc(p.id)}" aria-haspopup="dialog">${foto(p)}<span><span class="brand">${esc(p.marca)}</span><span class="t2">${esc(p.titulo)}</span></span><span class="specs">${datos(p)}</span><span class="mas">Ver ficha</span></button>
   <div class="foot">${precio(p)}${boton(p)}</div></article>`;
 // Sin descripción de la tienda se escribe una con los datos del producto, sin añadir características que no sabemos
