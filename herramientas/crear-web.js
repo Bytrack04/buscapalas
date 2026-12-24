@@ -132,8 +132,9 @@ for (const f of ["productos.html", "legal.html", "config.js", "palas.js", "produ
 let portada = leer("index.html");
 if (!portada.includes("<!-- GUIAS -->")) throw new Error("index.html ha perdido la marca <!-- GUIAS -->");
 portada = portada.replace("<!-- GUIAS -->", () => guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    "));
-if (CONFIG.VERIFICACION_GOOGLE) portada = portada.replace("</title>", () => `</title>\n<meta name="google-site-verification" content="${esc(CONFIG.VERIFICACION_GOOGLE)}">`);
 escribir("index.html", portada);
+// Archivo con el que Google Search Console comprueba que la web es tuya: no se puede borrar
+for (const f of fs.readdirSync(RAIZ).filter(f => /^google[0-9a-f]+\.html$/.test(f))) fs.copyFileSync(path.join(RAIZ, f), path.join(SALIDA, f));
 for (const g of guias) escribir("guias/" + g.archivo, paginaGuia(g));
 escribir("guias/index.html", pagina({
   titulo: "Guías de pádel: palas, zapatillas y material · Buscapalas",
