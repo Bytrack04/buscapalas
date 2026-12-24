@@ -1,12 +1,12 @@
 /* Página de ofertas (ofertas.html) y su resumen en la portada. La llama crear-web.js.
-   Solo salen productos de pádel con precio anterior comprobado: el que calcula historial.js o, en las palas
-   puestas a mano, el que leímos en la tienda hace pocos días ("leido"). Si no hay ninguno, lo dice. */
-const DIAS_LEIDO = 10; // el precio de una pala puesta a mano no se actualiza solo: después deja de anunciarse
+   Solo salen productos de pádel con precio anterior comprobado: el que calcula historial.js o, si aún no lo sabe,
+   el que leímos en la ficha de la tienda hace pocos días ("leido"). Si no hay ninguno, lo dice. */
+const { DIAS_LEIDO } = require("./historial.js");
 
 module.exports = ({ BP, PALAS, MATERIAL, FECHA, URL_WEB, hoy, inicio, fechaLarga, cats, equipo, tarjetaEquipo, pagina }) => {
   const { esc, eur } = BP;
   const dias = f => (Date.parse(hoy) - Date.parse(f)) / 864e5;
-  const palas = BP.sinRepetir(PALAS.filter(p => BP.rebaja(p) && (!p.manual || (p.leido && dias(p.leido) <= DIAS_LEIDO))).sort((a, b) => BP.rebaja(b) - BP.rebaja(a) || a.precio - b.precio));
+  const palas = BP.sinRepetir(PALAS.filter(p => BP.rebaja(p) && (p.leido ? dias(p.leido) <= DIAS_LEIDO : !p.manual)).sort((a, b) => BP.rebaja(b) - BP.rebaja(a) || a.precio - b.precio));
   const rebajado = MATERIAL.filter(p => p.rebaja).sort((a, b) => b.rebaja - a.rebaja || a.precio - b.precio);
   const grupos = [["Zapatillas rebajadas", ["zapatillas"]], ["Paleteros y mochilas rebajados", ["paleteros", "mochilas"]], ["Ropa rebajada", ["camisetas", "faldas", "pantalones", "sudaderas", "sujetadores", "calcetines"]]];
   const resto = rebajado.filter(p => !grupos.some(g => g[1].includes(p.cat)));
@@ -18,7 +18,7 @@ module.exports = ({ BP, PALAS, MATERIAL, FECHA, URL_WEB, hoy, inicio, fechaLarga
   const seccion = (titulo, tarjetas) => tarjetas.length ? `<section><h2>${titulo}</h2><div class="grid">${tarjetas.join("\n")}</div></section>` : "";
   const niveles = ["iniciacion", "intermedio", "avanzado"], baratas = [];
   for (const n of niveles) baratas.push(...BP.sinRepetir(PALAS.filter(p => BP.nivel(p)[0] === n && !palas.includes(p) && !p.manual).sort((a, b) => a.precio - b.precio), true).slice(0, 2));
-  const aMano = palas.filter(p => p.manual).map(p => p.leido).sort()[0], pocos = inicio && dias(inicio) < 30;
+  const aMano = palas.filter(p => p.leido).map(p => p.leido).sort()[0], pocos = inicio && dias(inicio) < 30;
 
   const html = pagina({
     titulo: rebajas ? `Rebajas de enero ${temporada} en palas y material de pádel` : "Ofertas en palas y material de pádel: bajadas de precio reales",
@@ -31,7 +31,7 @@ ${grupos.map(([t, c]) => seccion(t, rebajado.filter(p => c.includes(p.cat)).map(
 ${seccion(total > resto.length ? "Más material rebajado" : "Material rebajado", resto.map(tarjetaEquipo))}
 ${total ? `<p class="precios">Precios del ${esc(FECHA)}; manda el que marque la tienda. Enlaces de afiliado.</p>` : ""}
 ${palas.length < 8 ? seccion("Las más baratas de cada nivel, sin rebaja", baratas.map(p => BP.tarjeta(p, "palas/"))) + (total ? "" : `<p class="precios">Precios del ${esc(FECHA)}; manda el que marque la tienda. Enlaces de afiliado.</p>`) : ""}
-<section class="consejos"><div><h2>Cómo sabemos que es una rebaja</h2><p>Apuntamos el precio de cada producto todos los días. El precio tachado es el más bajo que tuvo en los 30 días antes de bajar, no el recomendado por la marca.${pocos ? ` Empezamos a apuntarlos el ${fechaLarga(inicio)}.` : ""}${aMano ? ` Las palas que añadimos a mano no se actualizan solas: su precio y el tachado son los que marcaba la tienda el ${fechaLarga(aMano)}.` : ""}</p></div>
+<section class="consejos"><div><h2>Cómo sabemos que es una rebaja</h2><p>Apuntamos el precio de cada producto todos los días. El precio tachado es el más bajo que tuvo en los 30 días antes de bajar, no el recomendado por la marca.${pocos ? ` Empezamos a apuntarlos el ${fechaLarga(inicio)}.` : ""}${aMano ? `${palas.filter(p => p.leido).length === 1 ? " En una pala" : ` En ${palas.filter(p => p.leido).length} palas`} que llevamos poco tiempo siguiendo, el tachado es el precio anterior que marcaba la tienda el ${fechaLarga(aMano)}.` : ""}</p></div>
 <div><h2>Cuándo bajan los precios</h2><p>Cada tienda elige sus fechas. En enero muchas empiezan alrededor de Reyes y algunas vuelven a bajar más adelante, cuando ya quedan menos modelos.</p></div>
 <div><h2>Mira si es para ti</h2><p>Una pala rebajada que no va con tu nivel sale cara. <a href="index.html#quiz">Contesta cuatro preguntas</a> y te decimos cuál te encaja.</p></div></section>
 <section><h2>Sigue mirando</h2><div class="atajos">${cats.map(c => `<a href="palas/${c.archivo}.html">${esc(c.corto)}</a>`).join("")}${equipo.map(e => `<a href="equipo/${e.archivo}.html">${esc(e.corto)}</a>`).join("")}</div></section>

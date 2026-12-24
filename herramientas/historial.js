@@ -9,6 +9,8 @@ const HUECO = 7;         // una falta más corta se ignora: suele ser una talla 
 const OLVIDAR = 60;      // días que se guarda un producto que ya no se vende
 const DESCUENTO = 0.05;  // por debajo no se anuncia
 
+const DIAS_LEIDO = 10;   // un precio anterior leído a mano en la tienda deja de anunciarse después
+
 const dia = f => Date.parse(f + "T00:00:00Z") / 864e5;
 // El número del producto va en el enlace de Awin. Es de una talla y color concretos, así que
 // un color más barato que aparece nuevo no se confunde con una bajada.
@@ -51,4 +53,4 @@ function anterior(historial, enlace, precio, hoy) {
 }
 
 const texto = historial => "{\n" + Object.keys(historial).sort().map(k => `"${k}":${JSON.stringify(historial[k])}`).join(",\n") + "\n}\n";
-module.exports = { clave, anotar, anterior, texto };
+module.exports = { DIAS_LEIDO, clave, anotar, anterior, texto };

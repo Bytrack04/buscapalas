@@ -255,8 +255,13 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     fallos++; console.log(`::warning::El feed ${n + 1} de ${fuentes.length} no se ha podido leer (${String(e.message).replace(/https?:\S+/g, "URL")}). Se conserva lo que había.`);
   }
   if (fallos === fuentes.length) { console.log("No se ha podido leer ningún feed: no se cambia nada."); return; }
+  // Si de una tienda solo llega una marca, el feed está filtrado: que falten las demás no quiere decir que se hayan agotado
+  const marcasPorTienda = a => { const m = {}; for (const [t, b] of a) (m[t] = m[t] || new Set()).add(b); return m; };
+  const fueraDelFiltro = (m, t, b) => m[t] && m[t].size === 1 && !m[t].has(b);
+  const marcasPalas = marcasPorTienda([...grupos.values()].flatMap(g => g.ofertas.map(o => [o.tienda, g.marca])));
+  const filtrado = (antesPalas.window.PALAS || []).some(p => p.ofertas.some(o => fueraDelFiltro(marcasPalas, o.tienda, p.marca)));
   if (precios.size) {
-    fs.writeFileSync(archivoHist, HIST.texto(HIST.anotar(historial, precios, hoyISO, !fallos)));
+    fs.writeFileSync(archivoHist, HIST.texto(HIST.anotar(historial, precios, hoyISO, !fallos && !filtrado)));
     console.log(`Precios apuntados en el historial: ${precios.size}`);
   }
   for (const p of otros.values()) p.antes = HIST.anterior(historial, p.enlace, p.precio, hoyISO);
@@ -264,10 +269,6 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   // Las tiendas que no vienen en estos feeds conservan sus palas (las de ejemplo, sin enlace, se van).
   // Las marcadas "manual" también, aunque su tienda venga: hay marcas que la tienda vende y no manda en el feed.
   const enFeed = new Set([...grupos.values()].flatMap(g => g.ofertas.map(o => o.tienda)));
-  // Si de una tienda solo llega una marca, el feed está filtrado: que falten las demás no quiere decir que se hayan agotado
-  const marcasPorTienda = a => { const m = {}; for (const [t, b] of a) (m[t] = m[t] || new Set()).add(b); return m; };
-  const fueraDelFiltro = (m, t, b) => m[t] && m[t].size === 1 && !m[t].has(b);
-  const marcasPalas = marcasPorTienda([...grupos.values()].flatMap(g => g.ofertas.map(o => [o.tienda, g.marca])));
   const conservadas = [];
   for (const p of grupos.size ? antesPalas.window.PALAS || [] : []) {
     const ofertas = (p.ofertas || []).filter(o => o.enlace && (p.manual || fallos ? !(grupos.get(p.id) || { ofertas: [] }).ofertas.some(x => x.tienda === o.tienda) : !enFeed.has(o.tienda) || fueraDelFiltro(marcasPalas, o.tienda, p.marca)));
@@ -279,6 +280,9 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
       conservadas.push(Object.assign({ ...p, ofertas, precio, antes: p.antes > precio ? p.antes : 0 }, CORR[p.id] || {}));
     }
   }
+  // El precio anterior leído en la ficha de la tienda ("leido" = fecha) vale unos días, si el precio no ha subido
+  const leida = (p, precio) => p.leido && p.antes > precio && precio <= p.precio && (Date.parse(hoyISO) - Date.parse(p.leido)) / 864e5 <= HIST.DIAS_LEIDO;
+  for (const p of conservadas) if (p.leido && !leida(p, p.precio)) p.antes = 0;
   const palas = [...grupos.values()].map(g => {
     g.ofertas.sort((a, b) => a.precio - b.precio);
     const precio = g.ofertas[0].precio, c = clasificar(g.textos.join(" "), precio, g.modelo);
@@ -286,6 +290,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     if (g.mujer) p.mujer = true;
     if (g.mano) { // los datos copiados de la ficha valen más que los deducidos del texto del feed
       for (const k of ["forma", "peso", "cara", "nucleo", "tacto", "nivel", "juego", "balance", "nota"]) if (g.mano[k] && g.mano[k].length !== 0) p[k] = g.mano[k];
+      if (!p.antes && leida(g.mano, precio)) Object.assign(p, { antes: g.mano.antes, leido: g.mano.leido });
       p.ficha = g.codigo; // el enlace de Awin no lleva el código, y mañana hará falta
     }
     return Object.assign(p, CORR[g.id] || {}); // tus correcciones a mano mandan
