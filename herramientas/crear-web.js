@@ -12,11 +12,18 @@
    Con --todas salen también las guías programadas (para revisarlas).
 
    Cada guía empieza con líneas "clave: valor" (titulo, seo, descripcion,
-   resumen, fecha, fuentes y, si la cambias más tarde, actualizada), una
+   resumen, fecha, fuentes y, si quieres, actualizada y destacada: si), una
    línea "---" y el texto en HTML. Dentro del texto puedes usar:
      {{dibujo:formas}}               dibujos de DIBUJOS, más abajo
      {{tienda:zapatillas|Texto}}     botón de afiliado; el nombre es el final
                                      de la url en CATEGORIAS_TIENDA (config.js)
+     {{palas:id-1,id-2}}             fichas de esas palas, con foto, precio y botón
+     {{palas:max=60;nivel=iniciacion;limite=6}}
+                                     lo mismo, pero las busca: max y min (precio),
+                                     nivel, forma, tacto, limite
+     {{comparar:id-1,id-2,id-3}}     tabla comparativa
+   Los precios salen de palas.js cada vez que se publica. Una pala que ya no
+   está a la venta desaparece sola, así que no escribas precios en el texto.
    ===================================================================== */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const RAIZ = path.join(__dirname, "..");
@@ -51,6 +58,37 @@ const DIBUJOS = {
   bote: () => `<figure><svg viewBox="0 0 340 190" role="img" aria-label="Una pelota soltada desde 2,54 metros debe rebotar entre 135 y 145 centímetros" style="width:100%;height:auto"><path d="M10 170h320" stroke="#fff" stroke-width="3"/><circle cx="90" cy="24" r="10" fill="#d9f24a"/><path d="M90 40v120" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/><path d="M96 158C120 100 140 90 165 90" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/><rect x="150" y="85" width="60" height="7" fill="#d9f24a" opacity=".45"/><circle cx="178" cy="88" r="10" fill="#d9f24a"/><g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="14"><text x="78" y="100" text-anchor="end">2,54 m</text><text x="218" y="86">Rebote correcto:</text><text x="218" y="104">135 a 145 cm</text></g></svg></figure>`
 };
 
+/* ---------- Palas ---------- */
+const ctxPalas = { window: {} };
+vm.runInNewContext(leer("palas.js"), ctxPalas);
+const PALAS = ctxPalas.window.PALAS.filter(p => (p.ofertas[0] || {}).enlace), FECHA_PALAS = ctxPalas.window.PALAS_ACTUALIZADO;
+const ETIQUETA = { redonda: "Redonda", lagrima: "Lágrima o híbrida", diamante: "Diamante", blando: "Blanda", medio: "Media", duro: "Dura" };
+const euros = n => n.toLocaleString("es-ES", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
+const peso = p => p.peso ? (p.peso[0] === p.peso[1] ? p.peso[0] : p.peso.join(" a ")) + " g" : "";
+function porId(ids, guia) {
+  return ids.split(",").map(id => PALAS.find(p => p.id === id.trim()) || console.warn(`AVISO ${guia}: ya no está la pala ${id.trim()}`)).filter(Boolean);
+}
+function elegir(q, guia) {
+  if (!q.includes("=")) return porId(q, guia);
+  const f = Object.fromEntries(q.split(";").map(x => x.split("=").map(y => y.trim())));
+  for (const k in f) if (!["max", "min", "nivel", "forma", "tacto", "limite"].includes(k)) throw new Error(`${guia}: filtro desconocido ${k}`);
+  return PALAS.filter(p => p.precio <= (+f.max || Infinity) && p.precio >= (+f.min || 0) && (!f.nivel || p.nivel.includes(f.nivel)) && (!f.forma || p.forma === f.forma) && (!f.tacto || p.tacto === f.tacto))
+    .sort((a, b) => a.precio - b.precio).slice(0, +f.limite || 8);
+}
+const comprar = p => `<a class="btn" href="${esc(p.ofertas[0].enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.marca + " " + p.modelo)} en ${esc(p.ofertas[0].tienda)}">Ver en tienda</a>`;
+const foto = p => p.imagen ? `<img src="${esc(p.imagen)}" alt="Pala ${esc(p.marca + " " + p.modelo)}" width="110" height="110" loading="lazy">` : "";
+const notaPrecios = `<p class="precios">Precios del ${esc(FECHA_PALAS)}; manda el que marque la tienda. Enlaces de afiliado.</p>`;
+function fichas(lista) {
+  if (!lista.length) return `<p class="aviso">Ahora mismo no tenemos ninguna pala así con precio. Mira todas en el <a href="../index.html#buscador">buscador</a>.</p>`;
+  return `<ul class="palas">${lista.map(p => `<li>${foto(p)}<div><h3>${esc(p.marca)} ${esc(p.modelo)}</h3><p>${[ETIQUETA[p.forma], p.tacto && "Goma " + ETIQUETA[p.tacto].toLowerCase(), peso(p), p.cara].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${euros(p.precio)}</strong>${comprar(p)}</div></div></li>`).join("")}</ul>${notaPrecios}`;
+}
+function comparativa(lista) {
+  if (lista.length < 2) return fichas(lista);
+  const filas = [["Forma", p => ETIQUETA[p.forma]], ["Goma", p => [ETIQUETA[p.tacto], p.nucleo && `(${p.nucleo})`].filter(Boolean).join(" ")], ["Cara", p => p.cara], ["Peso", peso], ["Precio", p => euros(p.precio)]]
+    .filter(([, f]) => lista.some(f));
+  return `<div class="scroll"><table class="comparar"><thead><tr><th></th>${lista.map(p => `<th>${esc(p.modelo)}</th>`).join("")}</tr></thead><tbody>${filas.map(([n, f]) => `<tr><th>${n}</th>${lista.map(p => `<td>${esc(f(p) || "No lo indica")}</td>`).join("")}</tr>`).join("")}<tr><th></th>${lista.map(p => `<td>${comprar(p)}</td>`).join("")}</tr></tbody></table></div>${notaPrecios}`;
+}
+
 /* ---------- Leer guías ---------- */
 function boton(clave, texto) {
   const T = CONFIG.CATEGORIAS_TIENDA, c = T.categorias.find(c => c.url.replace(/\/$/, "").endsWith("/" + clave));
@@ -68,7 +106,7 @@ const guias = fs.readdirSync(DIR).filter(f => f.endsWith(".html")).map(f => {
   g.cambio = g.actualizada || g.fecha;
   g.cuerpo = texto.slice(corte + 5).trim();
   return g;
-}).filter(g => todas || g.fecha <= hoy).sort((a, b) => b.fecha.localeCompare(a.fecha) || a.archivo.localeCompare(b.archivo));
+}).filter(g => todas || g.fecha <= hoy).sort((a, b) => b.fecha.localeCompare(a.fecha) || !!b.destacada - !!a.destacada || a.archivo.localeCompare(b.archivo));
 const publicadas = new Set(guias.map(g => g.archivo));
 
 /* ---------- Páginas ---------- */
@@ -114,6 +152,8 @@ function paginaGuia(g) {
   const cuerpo = g.cuerpo
     .replace(/\{\{dibujo:(\w+)\}\}/g, (_, d) => { if (!DIBUJOS[d]) throw new Error(g.archivo + ": no existe el dibujo " + d); return DIBUJOS[d](); })
     .replace(/\{\{tienda:([\w-]+)\|([^}]+)\}\}/g, (_, c, t) => boton(c, t))
+    .replace(/\{\{palas:([^}]+)\}\}/g, (_, q) => fichas(elegir(q, g.archivo)))
+    .replace(/\{\{comparar:([^}]+)\}\}/g, (_, q) => comparativa(porId(q, g.archivo)))
     // Un enlace a una guía que todavía no ha salido se queda en texto normal
     .replace(/<a href="([\w-]+\.html)">([\s\S]*?)<\/a>/g, (todo, f, t) => publicadas.has(f) ? todo : t);
   const fuentes = g.fuentes.split(" ; ").map(s => s.split(" | ")).map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("");
@@ -121,7 +161,7 @@ function paginaGuia(g) {
   return pagina({
     titulo: g.seo, descripcion: g.descripcion, ruta: "guias/" + g.archivo, tipo: "article",
     datos: { "@context": "https://schema.org", "@type": "Article", headline: g.titulo, description: g.descripcion, inLanguage: "es", datePublished: g.fecha, dateModified: g.cambio, mainEntityOfPage: URL_WEB + "guias/" + g.archivo, author: quien, publisher: quien },
-    cabecera: `<h1>${esc(g.titulo)}</h1><p>${g.actualizada ? "Actualizada" : "Publicada"} el <time datetime="${g.cambio}">${fechaLarga(g.cambio)}</time>${/\{\{tienda:/.test(g.cuerpo) ? ". Contiene enlaces de afiliado." : ""}</p>`,
+    cabecera: `<h1>${esc(g.titulo)}</h1><p>${g.actualizada ? "Actualizada" : "Publicada"} el <time datetime="${g.cambio}">${fechaLarga(g.cambio)}</time>${/\{\{(tienda|palas|comparar):/.test(g.cuerpo) ? ". Contiene enlaces de afiliado." : ""}</p>`,
     cuerpo: `<article>\n${cuerpo}\n</article>\n<section class="fin"><h2>De dónde sale esta información</h2><ul>${fuentes}</ul><p>Preparamos las guías con ayuda de inteligencia artificial a partir de estas fuentes. No hemos probado en pista los productos que se mencionan. ¿Ves un error? Escríbenos desde el <a href="../legal.html">aviso legal</a>.</p></section>`
   });
 }
