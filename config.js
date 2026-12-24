@@ -10,10 +10,9 @@
      La clave es el "id" de la pala (lo ves en palas.js).
    - EXCLUIR: ids de palas o productos que no quieres mostrar (los de
      productos los ves en productos.js).
-   - TIENDAS: nombre con el que sale cada tienda (por su número en Awin).
-     Con soloPadel solo se cogen sus productos de pádel.
-   - EXCLUIR_TIENDAS: números de tiendas que no se usan aunque vengan en el
-     feed, por ejemplo porque aún no estás aprobado en su programa.
+   - TIENDAS: las tiendas de Awin en las que estás aprobado, por su número,
+     con el nombre con el que salen. Las que no estén aquí no se usan aunque
+     vengan en el feed. Con soloPadel solo se cogen sus productos de pádel.
    - CATEGORIAS_TIENDA: botones que llevan a una sección de una tienda con
      tu enlace de afiliado. Sirve para tiendas sin feed.
    ===================================================================== */
@@ -38,12 +37,10 @@ window.CONFIG = {
   ],
   TIENDAS: {
     13075: { nombre: "El Corte Inglés", soloPadel: true },
-    77008: { nombre: "Adidas", marca: "Adidas", soloPadel: true }
+    77008: { nombre: "Adidas", marca: "Adidas", soloPadel: true },
+    75838: { nombre: "Bikila" },
+    10603: { nombre: "Myprotein ES" }
   },
-  EXCLUIR_TIENDAS: [
-    85589, // Sneakin: sin confirmar que estés aprobado
-    63006  // La Droguería de Percon: sin confirmar que estés aprobado
-  ],
   CATEGORIAS_TIENDA: {
     tienda: "El Corte Inglés",
     awinmid: 13075,       // número de la tienda en Awin
