@@ -1,0 +1,70 @@
+/* Estilo común de toda la web: colores, letra, menú, pie, botones y tarjetas. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06122b);--panel:light-dark(#fff,#0d2047);--ink:light-dark(#0a1c3d,#eaf1ff);--muted:light-dark(#4a5a78,#a6b8d8);--line:light-dark(#d3deee,#24407a);--court:#1553c7;--court2:light-dark(#1553c7,#7db0ff);--deep:#0a2c74;--soft:light-dark(#eaf1fc,#0f2654);--foto:#e6eefb;--ball:#d9f24a;--ballink:#17240a;--coral:#d93a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.02;margin:0;text-wrap:balance}
+h1,h2{font-style:italic;font-weight:800;text-transform:uppercase}
+h3{font-weight:700;line-height:1.08}
+a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.menu{background:var(--deep);color:#fff}
+.menu .wrap{display:flex;flex-wrap:wrap;gap:2px 28px;align-items:center;justify-content:space-between;padding-block:8px}
+.logo{font:italic 800 28px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;text-decoration:none;display:flex;gap:8px;align-items:center;min-height:44px}
+.logo i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#efff8a,var(--ball) 55%,#a9c224)}
+.menu ul{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;margin:0;padding:0}
+.menu ul a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;font-size:16px}
+.menu ul a:hover,.menu a[aria-current]{text-decoration:underline;text-decoration-color:var(--ball);text-decoration-thickness:3px;text-underline-offset:6px}
+.cab{background:var(--court);color:#fff;position:relative;overflow:hidden}
+.cab .wrap{position:relative;padding-block:28px 40px}
+.cab::after{content:"";position:absolute;right:-60px;bottom:-110px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#efff8a,var(--ball) 55%,#a9c224)}
+.cab h1{font-size:clamp(36px,5.4vw,58px);max-width:18em}
+.cab p{margin:12px 0 0;max-width:40em;font-size:17px;color:#e6efff}
+.cab .wrap>*{position:relative;z-index:1}
+@media(max-width:760px){.cab::after{width:130px;height:130px;right:-50px;bottom:-60px}}
+.miga{font-size:14px;margin:0 0 14px!important}.miga a{text-underline-offset:3px}
+.btn{font:600 16px/1.15 Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:8px 18px;border-radius:8px;border:0;cursor:pointer;background:var(--ball);color:var(--ballink);text-decoration:none}
+.btn:hover{background:#e6fb6a}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}.btn.ghost:hover{border-color:var(--court2)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
+.menu a:focus-visible,.cab a:focus-visible,.pie a:focus-visible{outline-color:var(--ball)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 10px 14px;display:flex;flex-direction:column;gap:6px}
+.card .pic{background:var(--foto);border-radius:8px;height:210px;display:grid;place-items:center;position:relative;overflow:hidden;color:#4a5a78;font-size:14px}
+.pic img{height:190px;width:auto;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.1)} /* funde con el fondo las fotos que vienen sobre blanco o gris claro */
+.pic svg{height:180px}
+.card>:not(.pic){margin-inline:4px}
+.card h3{font-size:24px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.brand{color:var(--muted);font-size:14px;font-weight:600;line-height:1.2}
+.card .brand{margin-top:6px}
+.datos{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
+.foot{margin-top:auto;padding-top:6px;display:grid;gap:10px}
+.price{font:800 30px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.price small{font:400 14px Barlow,sans-serif;color:var(--muted)}.price s{font:500 16px Barlow,sans-serif;color:var(--muted)}
+.tag{position:absolute;z-index:1;left:8px;top:8px;background:var(--ball);color:var(--ballink);font-size:13px;font-weight:600;line-height:1.3;padding:3px 8px;border-radius:5px}
+.tag.off{left:auto;right:8px;background:var(--coral);color:#fff}
+.atajos{display:flex;flex-wrap:wrap;gap:8px}
+.atajos a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:8px;background:var(--soft);text-decoration:none;font-weight:600}
+.atajos a:hover{background:var(--court);color:#fff}
+.guias{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.guias a{display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:12px;padding:20px;text-decoration:none}
+.guias a:hover{background:var(--court);color:#fff}.guias a:hover p{color:#e6efff}
+.guias h2,.guias h3{font:700 25px/1.08 "Barlow Condensed",sans-serif;text-transform:none}
+.guias p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
+.scroll{overflow-x:auto}
+.pie{background:var(--deep);color:#dfe9ff;font-size:15px}
+.pie .wrap{padding-block:36px;display:grid;gap:24px}
+.pie nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px}
+.pie h2{font-size:21px;color:#fff;margin-bottom:6px}
+.pie ul{list-style:none;margin:0;padding:0}
+.pie li a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none}.pie a:hover{text-decoration:underline}
+.pie p{margin:0;max-width:75ch}
+@media(max-width:560px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:6px 6px 10px}.card .pic{height:150px}.pic img{height:136px}.pic svg{height:130px}
+.card h3{font-size:20px}.datos{font-size:14px}.price{font-size:26px}.price s{font-size:14px}
+.card .btn{font-size:15px;padding:8px 6px}.tag{font-size:12px;left:5px;top:5px;padding:2px 6px}.tag.off{right:5px}
+.menu ul{gap:0 18px}.menu .wrap{gap:0 28px}}

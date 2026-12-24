@@ -5,8 +5,10 @@
    Copia las páginas a una carpeta (por defecto _site) y añade:
    - guias/: una página por cada archivo de contenido/guias, más el índice.
      Una guía con fecha futura no sale hasta que llega ese día.
-   - Las últimas guías en la portada.
-   - sitemap.xml, para que Google encuentre todas las páginas.
+   - palas/: una página por pala y los listados de contenido/categorias-palas.js.
+   - equipo/: zapatillas, paleteros y ropa de pádel, con lo que haya en productos.js.
+   - El menú, el pie, los accesos y las últimas guías en la portada.
+   - sitemap.xml, para que Google encuentre todas las páginas, y 404.html.
 
    Uso: node herramientas/crear-web.js [carpeta] [--todas]
    Con --todas salen también las guías programadas (para revisarlas).
@@ -59,12 +61,12 @@ const DIBUJOS = {
 };
 
 /* ---------- Palas ---------- */
-const ctxPalas = { window: {} };
-vm.runInNewContext(leer("palas.js"), ctxPalas);
-const PALAS = ctxPalas.window.PALAS.filter(p => (p.ofertas[0] || {}).enlace), FECHA_PALAS = ctxPalas.window.PALAS_ACTUALIZADO;
+for (const f of ["palas.js", "opiniones.js", "productos.js", "js/comun.js", "js/equipo.js"]) vm.runInNewContext(leer(f), ctx);
+const { BP, EQUIPO, OPINIONES } = ctx.window;
+const PALAS = ctx.window.PALAS.filter(p => (p.ofertas[0] || {}).enlace), FECHA_PALAS = ctx.window.PALAS_ACTUALIZADO;
 const ETIQUETA = { redonda: "Redonda", lagrima: "Lágrima o híbrida", diamante: "Diamante", blando: "Blanda", medio: "Media", duro: "Dura" };
-const euros = n => n.toLocaleString("es-ES", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
-const peso = p => p.peso ? (p.peso[0] === p.peso[1] ? p.peso[0] : p.peso.join(" a ")) + " g" : "";
+const euros = BP.eur;
+const peso = p => BP.gramos(p).replace("–", " a ");
 function porId(ids, guia) {
   return ids.split(",").map(id => PALAS.find(p => p.id === id.trim()) || console.warn(`AVISO ${guia}: ya no está la pala ${id.trim()}`)).filter(Boolean);
 }
@@ -75,18 +77,17 @@ function elegir(q, guia) {
   return PALAS.filter(p => p.precio <= (+f.max || Infinity) && p.precio >= (+f.min || 0) && (!f.nivel || p.nivel.includes(f.nivel)) && (!f.forma || p.forma === f.forma) && (!f.tacto || p.tacto === f.tacto))
     .sort((a, b) => a.precio - b.precio).slice(0, +f.limite || 8);
 }
-const comprar = p => `<a class="btn" href="${esc(p.ofertas[0].enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.marca + " " + p.modelo)} en ${esc(p.ofertas[0].tienda)}">Ver en tienda</a>`;
-const foto = p => p.imagen ? `<img src="${esc(p.imagen)}" alt="Pala ${esc(p.marca + " " + p.modelo)}" width="110" height="110" loading="lazy">` : "";
+const comprar = p => BP.boton(p, p.ofertas[0], "Ver en tienda");
 const notaPrecios = `<p class="precios">Precios del ${esc(FECHA_PALAS)}; manda el que marque la tienda. Enlaces de afiliado.</p>`;
 function fichas(lista) {
   if (!lista.length) return `<p class="aviso">Ahora mismo no tenemos ninguna pala así con precio. Mira todas en el <a href="../index.html#buscador">buscador</a>.</p>`;
-  return `<ul class="palas">${lista.map(p => `<li>${foto(p)}<div><h3>${esc(p.marca)} ${esc(p.modelo)}</h3><p>${[ETIQUETA[p.forma], p.tacto && "Goma " + ETIQUETA[p.tacto].toLowerCase(), peso(p), p.cara].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${euros(p.precio)}</strong>${comprar(p)}</div></div></li>`).join("")}</ul>${notaPrecios}`;
+  return `<ul class="palas">${lista.map(p => `<li><span class="pic">${BP.foto(p)}</span><div><h3><a href="../palas/${esc(p.id)}.html">${esc(BP.nombre(p))}</a></h3><p>${[ETIQUETA[p.forma], p.tacto && "Goma " + ETIQUETA[p.tacto].toLowerCase(), peso(p), p.cara].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${euros(p.precio)}</strong>${comprar(p)}</div></div></li>`).join("")}</ul>${notaPrecios}`;
 }
 function comparativa(lista) {
   if (lista.length < 2) return fichas(lista);
   const filas = [["Forma", p => ETIQUETA[p.forma]], ["Goma", p => [ETIQUETA[p.tacto], p.nucleo && `(${p.nucleo})`].filter(Boolean).join(" ")], ["Cara", p => p.cara], ["Peso", peso], ["Precio", p => euros(p.precio)]]
     .filter(([, f]) => lista.some(f));
-  return `<div class="scroll"><table class="comparar"><thead><tr><th></th>${lista.map(p => `<th>${esc(p.modelo)}</th>`).join("")}</tr></thead><tbody>${filas.map(([n, f]) => `<tr><th>${n}</th>${lista.map(p => `<td>${esc(f(p) || "No lo indica")}</td>`).join("")}</tr>`).join("")}<tr><th></th>${lista.map(p => `<td>${comprar(p)}</td>`).join("")}</tr></tbody></table></div>${notaPrecios}`;
+  return `<div class="scroll"><table class="comparar"><thead><tr><th></th>${lista.map(p => `<th><a href="../palas/${esc(p.id)}.html">${esc(p.modelo)}</a></th>`).join("")}</tr></thead><tbody>${filas.map(([n, f]) => `<tr><th>${n}</th>${lista.map(p => `<td>${esc(f(p) || "No lo indica")}</td>`).join("")}</tr>`).join("")}<tr><th></th>${lista.map(p => `<td>${comprar(p)}</td>`).join("")}</tr></tbody></table></div>${notaPrecios}`;
 }
 
 /* ---------- Leer guías ---------- */
@@ -110,39 +111,58 @@ const guias = fs.readdirSync(DIR).filter(f => f.endsWith(".html")).map(f => {
 const publicadas = new Set(guias.map(g => g.archivo));
 
 /* ---------- Páginas ---------- */
-const pagina = ({ titulo, descripcion, ruta, tipo, datos, cabecera, cuerpo }) => `<!DOCTYPE html>
+const FUENTES = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">`;
+const CATEGORIAS = require("../contenido/categorias-palas.js").filter(c => PALAS.some(c.filtro));
+const EQUIPO_PAGINAS = [
+  { archivo: "zapatillas-de-padel", corto: "Zapatillas de pádel", h1: "Zapatillas de pádel", seo: "Zapatillas de pádel de hombre, mujer y niño: precios", descripcion: "Zapatillas de pádel con precio, de la más barata a la más cara, para hombre, mujer y niño. Con la guía para elegir la suela según tu pista.", intro: "De la más barata a la más cara. Antes de elegir mira la suela: tiene que ir con la pista en la que juegas.", cats: ["zapatillas"], guia: "suela-zapatillas-padel.html" },
+  { archivo: "paleteros-y-mochilas-de-padel", corto: "Paleteros y mochilas", h1: "Paleteros y mochilas de pádel", seo: "Paleteros y mochilas de pádel: modelos y precios", descripcion: "Paleteros, mochilas y bolsas de pádel con precio, de más barato a más caro, para llevar la pala, el calzado y la ropa.", intro: "Un paletero lleva varias palas y el calzado. Si juegas con una y vas ligero, te basta una mochila.", cats: ["paleteros", "mochilas"], guia: "que-necesitas-para-empezar-padel.html" },
+  { archivo: "ropa-de-padel", corto: "Ropa de pádel", h1: "Ropa de pádel", seo: "Ropa de pádel de hombre y mujer: camisetas, faldas y pantalones", descripcion: "Camisetas, faldas, pantalones y sudaderas de pádel para hombre, mujer y niño, con precio y de más barato a más caro.", intro: "Camisetas, faldas, pantalones y sudaderas, de menos a más precio. La mayoría sirve igual para tenis.", cats: ["camisetas", "faldas", "pantalones", "sudaderas"], guia: "que-necesitas-para-empezar-padel.html" }
+].map(e => ({ ...e, lista: EQUIPO.preparar(ctx.window.PRODUCTOS).filter(p => e.cats.includes(p.cat) && /padel/.test(EQUIPO.plano(p.nombre))).sort((a, b) => a.precio - b.precio) })).filter(e => e.lista.length);
+const enlaces = l => `<ul>${l.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>`;
+const menu = (base, actual) => `<nav class="menu"><div class="wrap">
+  <a class="logo" href="${base}index.html"><i></i>Buscapalas</a>
+  <ul>${[["palas", "index.html#buscador", "Palas"], ["guias", "guias/index.html", "Guías"], ["equipo", "productos.html", "Ropa y material"]].map(([k, u, t]) => `<li><a href="${base}${u}"${k === actual ? ' aria-current="true"' : ""}>${t}</a></li>`).join("")}</ul>
+</div></nav>`;
+const pie = base => `<footer class="pie"><div class="wrap">
+  <nav aria-label="Secciones"><div><h2>Por nivel y juego</h2>${enlaces(CATEGORIAS.slice(0, 5).map(c => [`${base}palas/${c.archivo}.html`, c.h1.replace("Palas de pádel", "Palas")]))}</div>
+  <div><h2>Por forma</h2>${enlaces(CATEGORIAS.slice(5).map(c => [`${base}palas/${c.archivo}.html`, c.h1.replace("Palas de pádel", "Palas")]))}</div>
+  <div><h2>Equipo</h2>${enlaces([...EQUIPO_PAGINAS.map(e => [`${base}equipo/${e.archivo}.html`, e.corto]), [`${base}productos.html`, "Todo el material"]])}</div>
+  <div><h2>Buscapalas</h2>${enlaces([[`${base}index.html#quiz`, "¿Qué pala me va?"], [`${base}guias/index.html`, "Guías de pádel"], [`${base}legal.html`, "Aviso legal, privacidad y cookies"]])}</div></nav>
+  <p>Algunos enlaces de esta web son enlaces de afiliado: si compras a través de ellos, la tienda nos paga una pequeña comisión sin que a ti te cueste más. Así mantenemos el buscador gratis.</p>
+  <p>Precios y características orientativos; el precio final es el que marque la tienda.</p>
+</div></footer>`;
+// cabecera: franja azul con el título. Sin ella, la página pone el suyo dentro de cuerpo.
+const pagina = ({ titulo, descripcion, ruta, canonica, noindex, tipo, datos, imagen, menu: actual = "guias", cabecera, cuerpo, base = "../" }) => `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descripcion)}">
-<link rel="canonical" href="${URL_WEB}${ruta}">
+${noindex ? '<meta name="robots" content="noindex,follow">' : `<link rel="canonical" href="${URL_WEB}${canonica || ruta}">`}
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(descripcion)}">
 <meta property="og:type" content="${tipo}">
 <meta property="og:url" content="${URL_WEB}${ruta}">
+<meta property="og:image" content="${esc(imagen || URL_WEB + "img/compartir.png")}">
 <meta property="og:locale" content="es_ES">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/guias.css">
+<meta name="twitter:card" content="${imagen ? "summary" : "summary_large_image"}">
+<link rel="icon" href="${base}img/icono.svg" type="image/svg+xml">
+${FUENTES}
+<link rel="stylesheet" href="${base}css/base.css">
+<link rel="stylesheet" href="${base}css/guias.css">
 ${datos ? `<script type="application/ld+json">${JSON.stringify(datos).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="../index.html"><i></i>Buscapalas</a>
-  <ul><li><a href="../index.html#buscador">Buscador de palas</a></li><li><a href="index.html">Guías</a></li><li><a href="../productos.html">Ropa y material</a></li></ul>
-</div></nav>
-<header><div class="wrap">${cabecera}</div></header>
-<main><div class="wrap">
+${menu(base, actual)}
+${cabecera ? `<header class="cab"><div class="wrap">${cabecera}</div></header>` : ""}
+<main>
 ${cuerpo}
-</div></main>
-<footer><div class="wrap">
-  <strong>Buscapalas</strong>
-  <span>Algunos enlaces de esta web son enlaces de afiliado: si compras a través de ellos, la tienda nos paga una pequeña comisión sin que a ti te cueste más.</span>
-  <span><a href="../legal.html">Aviso legal, privacidad y cookies</a></span>
-</div></footer>
+</main>
+${pie(base)}
+<script src="${base}js/comun.js"></script>
 </body>
 </html>
 `;
@@ -162,17 +182,41 @@ function paginaGuia(g) {
     titulo: g.seo, descripcion: g.descripcion, ruta: "guias/" + g.archivo, tipo: "article",
     datos: { "@context": "https://schema.org", "@type": "Article", headline: g.titulo, description: g.descripcion, inLanguage: "es", datePublished: g.fecha, dateModified: g.cambio, mainEntityOfPage: URL_WEB + "guias/" + g.archivo, author: quien, publisher: quien },
     cabecera: `<h1>${esc(g.titulo)}</h1><p>${g.actualizada ? "Actualizada" : "Publicada"} el <time datetime="${g.cambio}">${fechaLarga(g.cambio)}</time>${/\{\{(tienda|palas|comparar):/.test(g.cuerpo) ? ". Contiene enlaces de afiliado." : ""}</p>`,
-    cuerpo: `<article>\n${cuerpo}\n</article>\n<section class="fin"><h2>De dónde sale esta información</h2><ul>${fuentes}</ul><p>Preparamos las guías con ayuda de inteligencia artificial a partir de estas fuentes. No hemos probado en pista los productos que se mencionan. ¿Ves un error? Escríbenos desde el <a href="../legal.html">aviso legal</a>.</p></section>`
+    cuerpo: `<div class="wrap"><article class="texto">\n${cuerpo}\n</article>\n<section class="fin"><h2>De dónde sale esta información</h2><ul>${fuentes}</ul><p>Preparamos las guías con ayuda de inteligencia artificial a partir de estas fuentes. No hemos probado en pista los productos que se mencionan. ¿Ves un error? Escríbenos desde el <a href="../legal.html">aviso legal</a>.</p></section></div>`
   });
 }
 
 /* ---------- Escribir ---------- */
 const escribir = (f, t) => { const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
-for (const f of ["productos.html", "legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/guias.css"]) escribir(f, leer(f));
-let portada = leer("index.html");
-if (!portada.includes("<!-- GUIAS -->")) throw new Error("index.html ha perdido la marca <!-- GUIAS -->");
-portada = portada.replace("<!-- GUIAS -->", () => guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    "));
-escribir("index.html", portada);
+const PRECIOS_NOTA = '<p class="precios">El precio final es el que marque la tienda. Enlaces de afiliado.</p>';
+const palas = require("./paginas-palas.js")({ BP, PALAS, OPINIONES, FECHA: FECHA_PALAS, URL_WEB, guias, pagina });
+const atajos = palas.cats.map(c => `<a href="palas/${c.archivo}.html">${BP.dibujo(c.forma, "currentColor")}<span><strong>${esc(c.corto)}</strong>${c.palas.length === 1 ? "1 pala" : c.palas.length + " palas"} desde ${euros(c.palas[0].precio)}</span></a>`).join("\n    ");
+for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "img/icono.svg"]) escribir(f, leer(f));
+fs.copyFileSync(path.join(RAIZ, "img/compartir.png"), path.join(SALIDA, "img/compartir.png"));
+// index.html y productos.html llevan marcas <!-- NOMBRE --> donde va lo que se genera
+function rellenar(archivo, marcas) {
+  let t = leer(archivo);
+  for (const [m, v] of Object.entries(marcas)) { if (!t.includes(`<!-- ${m} -->`)) throw new Error(`${archivo} ha perdido la marca <!-- ${m} -->`); t = t.replace(`<!-- ${m} -->`, () => v); }
+  escribir(archivo, t);
+}
+rellenar("index.html", { MENU: menu("", "palas"), PIE: pie(""), ATAJOS: atajos, GUIAS: guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    ") });
+rellenar("productos.html", { MENU: menu("", "equipo"), PIE: pie("") });
+for (const [f, t] of palas.paginas) escribir(f, t);
+const PARA = { mujer: "Mujer", hombre: "Hombre", ninos: "Niños" };
+for (const e of EQUIPO_PAGINAS) {
+  const g = guias.find(g => g.archivo === e.guia);
+  escribir(`equipo/${e.archivo}.html`, pagina({
+    titulo: e.seo, descripcion: e.descripcion, ruta: `equipo/${e.archivo}.html`, tipo: "website", menu: "equipo",
+    cabecera: `<p class="miga"><a href="../productos.html">Ropa y material</a> ›</p><h1>${esc(e.h1)}</h1><p>${esc(e.intro)}</p>`,
+    cuerpo: `<div class="wrap lista"><div class="grid">${e.lista.map(p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`).join("\n")}</div>${PRECIOS_NOTA}
+<section><h2>Sigue mirando</h2><div class="atajos">${EQUIPO_PAGINAS.filter(o => o !== e).map(o => `<a href="${o.archivo}.html">${esc(o.corto)}</a>`).join("")}<a href="../productos.html">Todo el material</a><a href="../index.html#quiz">¿Qué pala me va?</a></div></section>
+${g ? `<section><h2>Antes de comprar</h2><div class="guias">${tarjeta(g, "h3", "../guias/")}</div></section>` : ""}</div>`
+  }));
+}
+// GitHub enseña esta página cuando un enlace ya no existe, por ejemplo una pala que se ha agotado
+escribir("404.html", pagina({ titulo: "Esta página ya no está · Buscapalas", descripcion: "Busca otra pala de pádel.", ruta: "404.html", noindex: true, tipo: "website", menu: "palas", base: URL_WEB,
+  cabecera: "<h1>Esta página ya no está</h1><p>Puede que la pala se haya agotado. Mira otras parecidas.</p>",
+  cuerpo: `<div class="wrap"><div class="atajos">${palas.cats.map(c => `<a href="${URL_WEB}palas/${c.archivo}.html">${esc(c.corto)}</a>`).join("")}<a href="${URL_WEB}index.html#buscador">Buscador de palas</a></div></div>` }));
 // Archivo con el que Google Search Console comprueba que la web es tuya: no se puede borrar
 for (const f of fs.readdirSync(RAIZ).filter(f => /^google[0-9a-f]+\.html$/.test(f))) fs.copyFileSync(path.join(RAIZ, f), path.join(SALIDA, f));
 for (const g of guias) escribir("guias/" + g.archivo, paginaGuia(g));
@@ -181,9 +225,9 @@ escribir("guias/index.html", pagina({
   descripcion: "Guías claras para elegir pala, zapatillas, grips y pelotas de pádel, con las fuentes a la vista.",
   ruta: "guias/", tipo: "website",
   cabecera: "<h1>Guías de pádel</h1><p>Respuestas cortas para elegir y cuidar tu material.</p>",
-  cuerpo: `<div class="guias">${guias.map(g => tarjeta(g, "h2", "")).join("\n")}</div>`
+  cuerpo: `<div class="wrap"><div class="guias">${guias.map(g => tarjeta(g, "h2", "")).join("\n")}</div></div>`
 }));
 const ultima = guias.reduce((m, g) => g.cambio > m ? g.cambio : m, "");
-const urls = [["", ""], ["productos.html", ""], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio])];
+const urls = [["", ""], ["productos.html", ""], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio]), ...palas.indexadas.map(r => [r, ""]), ...EQUIPO_PAGINAS.map(e => [`equipo/${e.archivo}.html`, ""])];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f]) => `  <url><loc>${URL_WEB}${u}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
-console.log(`Web lista en ${SALIDA}: ${guias.length} guías publicadas.`);
+console.log(`Web lista en ${SALIDA}: ${guias.length} guías, ${palas.paginas.length} páginas de palas (${palas.indexadas.length} para Google) y ${EQUIPO_PAGINAS.length} de equipo.`);
