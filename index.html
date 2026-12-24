@@ -92,6 +92,7 @@ dialog::backdrop{background:rgba(5,15,30,.6)}
 .fi .pic svg,.fi .pic img{height:240px;max-width:90%;object-fit:contain}.fi .pic img{background:#fff;border-radius:8px;padding:4px}
 .fi .brand{color:var(--muted);font-size:14px;font-weight:600}.fi .brand,.fi h2{padding-right:36px}.fi h2{font-size:30px;margin:2px 0 10px}
 .fi p{margin:12px 0}.fi .src{font-size:13px;color:var(--muted)}
+.op{border-left:3px solid var(--court2);padding:2px 0 2px 12px;margin:14px 0}.op h3{font-size:20px}.op p{margin:6px 0}
 .fi .go{display:flex;justify-content:center;gap:8px;margin-top:8px}
 #cerrar{position:absolute;right:8px;top:8px;z-index:1;width:44px;height:44px;border:0;border-radius:10px;background:var(--panel);color:inherit;font-size:26px;cursor:pointer}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
@@ -221,6 +222,7 @@ footer a{color:#fff}
 
 <script src="config.js"></script>
 <script src="palas.js"></script>
+<script src="opiniones.js"></script>
 <script>
 {
 const P = window.PALAS || [];
@@ -294,6 +296,12 @@ function describe(p){
   const o = mejor(p);
   return `Pala de pádel ${p.marca} ${p.modelo}${p.forma?" de forma "+lab(p.forma).toLowerCase():""}${pega?", con "+pega:""}. ${p.peso?"Pesa "+gramos(p).replace("–"," a ").replace(/^(\d+) a/,"de $1 a")+". ":""}${p.nota?p.nota+" ":""}Cuesta ${eur(p.precio)}${o.tienda?" en "+o.tienda:""}.`;
 }
+// Resumen de opiniones publicadas, con su fuente (opiniones.js). Sin opiniones no se muestra nada.
+function opinion(p){
+  const o = (window.OPINIONES||{})[p.id]; if (!o) return "";
+  return `<div class="op"><h3>${o.jugadores?"Lo que dicen los jugadores":"Lo que dicen los análisis"}</h3><p><strong>Lo bueno:</strong> ${esc(o.bueno)}</p><p><strong>Lo malo:</strong> ${esc(o.malo)}</p>
+    <p class="src">${o.jugadores?`Resumen de ${o.jugadores} opiniones de jugadores en`:"Resumen del análisis de"} <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.fuente)}</a>, leído el ${esc(o.fecha)}. Nosotros no la hemos probado.</p></div>`;
+}
 function abre(p){
   const datos = [["Forma",lab(p.forma)],["Peso",gramos(p)],["Cara",p.cara],["Núcleo",p.nucleo]].filter(d=>d[1]);
   const orienta = [(p.nivel||[]).length?"Nivel "+p.nivel.map(lab).join(" / ").toLowerCase():"", p.juego?"Juego: "+lab(p.juego).toLowerCase():"", p.tacto?"Tacto "+lab(p.tacto).toLowerCase():"", p.balance?"Balance "+lab(p.balance).toLowerCase():""].filter(Boolean);
@@ -301,6 +309,7 @@ function abre(p){
     <p>${esc(p.desc||describe(p))}</p>${p.desc?`<p class="src">Descripción de ${esc(mejor(p).tienda||"la tienda")}</p>`:""}
     ${datos.length?`<div class="specs">${datos.map(d=>`<b>${d[0]}: ${esc(d[1])}</b>`).join("")}</div>`:""}
     ${orienta.length?`<p class="src">Para quién es, según nuestra orientación (no son datos de la tienda): ${esc(orienta.join(" · "))}</p>`:""}
+    ${opinion(p)}
     <span class="price">${eur(p.precio)}${p.antes>p.precio?` <s>${eur(p.antes)}</s>`:""}</span>
     ${(p.ofertas||[]).filter(o=>o.enlace).map(o=>`<a class="go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener">Ver en ${esc(o.tienda)}${p.ofertas.length>1?" · "+eur(o.precio):""}</a>`).join("")}</div></div>`;
   $("ficha").showModal(); $("ficha").scrollTop = 0;
