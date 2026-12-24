@@ -35,6 +35,20 @@ figure span{font-size:14px;line-height:1.35;display:block;color:#e3edfb}
 .tienda{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:24px 0}
 .tienda small{color:var(--muted);font-size:14px}
 .btn{font:600 16px/1.2 Barlow,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--ball);color:var(--ballink);text-decoration:none}
+.palas{list-style:none;padding:0;display:grid;gap:12px}
+article .palas li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.palas li>div{grid-column:2}
+.palas img{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px}
+.palas h3{font-size:23px}
+article .palas p{margin:4px 0 10px;font-size:15px;line-height:1.4;color:var(--muted)}
+.compra{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.compra strong{font:700 26px/1 "Barlow Condensed",sans-serif}
+article .precios{font-size:14px;color:var(--muted);margin-top:-6px}
+.scroll{overflow-x:auto}
+.comparar{table-layout:fixed}
+.comparar tbody th{color:var(--muted);font-weight:600}
+.comparar th:first-child{width:76px}
+.comparar .btn{font-size:15px;padding:8px 12px;text-align:center}
 a:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
 .fin{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;font-size:15px;color:var(--muted)}
 .fin h2{font-size:22px;color:var(--ink);margin-bottom:8px}
@@ -47,4 +61,4 @@ a:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
 footer{background:var(--court);color:#e3edfb;font-size:15px}
 footer .wrap{padding-block:28px;display:grid;gap:10px}
 footer a{color:#fff}
-@media(max-width:600px){th,td{padding:8px}table{font-size:15px}figure{padding:14px 10px}figure svg{height:130px}figure span{font-size:13px}}
+@media(max-width:600px){.comparar{font-size:14px}.comparar th,.comparar td{padding:8px 6px}.comparar th:first-child{width:56px}.comparar .btn{font-size:14px;padding:6px;width:100%;justify-content:center}th,td{padding:8px}table{font-size:15px}figure{padding:14px 10px}figure svg{height:130px}figure span{font-size:13px}}

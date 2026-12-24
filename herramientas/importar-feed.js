@@ -83,13 +83,14 @@ function modeloDe(nombre, marca) {
 }
 function clasificar(t, precio, modelo) {
   const n = norm(t), mod = norm(modelo), o = {};
-  o.forma = /diamante|diamond/.test(n) ? "diamante" : /lagrima|teardrop|hibrid[ao]|hybrid/.test(n) ? "lagrima" : /redonda|round/.test(n) ? "redonda" : null;
+  o.forma = /diamante|diamond/.test(n) ? "diamante" : /lagrima|teardrop|hibrid[ao]|hybrid|all ?round/.test(n) ? "lagrima" : /\bredond[ao]\b|\bround\b/.test(n) ? "redonda" : null;
   const pr = n.match(/\b(3[2-9]\d)\s*(?:-|–|a|\/|y)\s*(3[2-9]\d)\s*(?:g|gr|gramos)\b/), p1 = n.match(/\b(3[2-9]\d)\s*(?:g|gr|gramos)\b/);
   o.peso = pr ? [+pr[1], +pr[2]] : p1 ? [+p1[1], +p1[1]] : null;
   const k = n.match(/\b(\d{1,2})k\b/);
-  o.cara = k ? "Carbono " + k[1] + "K" : /carbono|carbon/.test(n) ? "Carbono" : /fibra de vidrio|fiberglass|fibra vidrio|glass/.test(n) ? "Fibra de vidrio" : null;
+  // La fibra de vidrio va antes: muchas fichas hablan también de la "estructura de carbono", que es el marco
+  o.cara = k ? "Carbono " + k[1] + "K" : /fibra de vidrio|fibra vidrio|fiber ?glass/.test(n) ? "Fibra de vidrio" : /carbono|carbon/.test(n) ? "Carbono" : null;
   o.nucleo = /foam/.test(n) ? "Goma (foam)" : /eva soft|soft eva/.test(n) ? "EVA soft" : /\beva\b/.test(n) ? "EVA" : null;
-  o.tacto = /\bsoft\b|blanda|blando|foam|tacto suave|toque suave/.test(n) ? "blando" : /high memory|alta densidad|\bhard\b|\bdura\b|\bduro\b|rigid/.test(n) ? "duro" : null;
+  o.tacto = /\bsoft\b|blanda|blando|foam|tacto suave|toque suave/.test(n) ? "blando" : /high memory|alta densidad|\bhard\b|\bdura\b|\bduro\b|\brigid[ao]s?\b/.test(n) ? "duro" : null;
   const niv = new Set();
   if (/iniciacion|principiante|beginner|\bocio\b|empiezan a jugar|primeros rallies/.test(n)) niv.add("iniciacion");
   if (/intermedi/.test(n)) niv.add("intermedio");

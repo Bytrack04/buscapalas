@@ -25,6 +25,11 @@ window.CONFIG = {
     "adidas-drive-light-2027": { forma: "redonda", balance: "bajo" },
     "adidas-cross-it-light-2027": { forma: "redonda", juego: "control", balance: "bajo" },
     "adidas-cross-it-carbon-maxi-arce": { modelo: "Cross It Carbon Maxi Arce" },
+    // La ficha dice redonda pero con el equilibrio en la parte superior
+    "adidas-rocpro-26": { balance: "alto" },
+    // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
+    "adidas-metalbone-hrd-2026": { forma: "diamante", balance: "alto" },
+    "adidas-metalbone-carbon-2026": { forma: "diamante", balance: "alto" },
     // "nox-at10-genius-18k-2026": { forma: "lagrima", nivel: ["avanzado"], tacto: "duro" },
     // "bullpadel-vertex-04-2025": { nota: "Pegada máxima en el remate; exige buen brazo." }
   },
