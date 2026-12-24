@@ -16,6 +16,7 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `contenido/categorias-palas.js`: textos y filtros de los listados de palas (principiantes, control, diamante...).
 - `herramientas/paginas-palas.js`: crea la página de cada pala y esos listados. Lo usa `crear-web.js`.
 - `js/comun.js`: tarjeta de pala, recomendación y palas parecidas; lo comparten la portada y las páginas creadas. `js/equipo.js`: lo mismo para ropa y material.
+- `js/medir.js`: marca cada enlace de Awin con la página donde está y el producto, para ver en Awin (Informes > Referencias de clic) qué páginas venden. Las páginas nuevas se marcan solas.
 - `css/base.css`: colores, letra, menú, pie, botones y tarjetas de toda la web. `css/guias.css`: guías y páginas de palas.
 - `img/`: icono e imagen que sale al compartir la web.
 - `.github/workflows/actualizar-palas.yml`: cada día a las 6:00 descarga los feeds y publica la web en GitHub Pages.

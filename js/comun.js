@@ -36,7 +36,7 @@ window.BP = (() => {
     ? `<img src="${esc(p.imagen)}" alt="Pala de pádel ${esc(nombre(p))}" width="200" height="200"${ya ? "" : ' loading="lazy"'} data-forma="${p.forma || ""}" data-color="${COLOR[p.marca] || ""}">`
     : dibujo(p.forma, COLOR[p.marca]);
   const precio = p => `<span class="price">${(p.ofertas || []).length > 1 ? "<small>desde </small>" : ""}${eur(p.precio)}${p.antes > p.precio ? ` <s>${eur(p.antes)}</s>` : ""}</span>`;
-  const boton = (p, o = oferta(p), texto) => o.enlace ? `<a class="btn go" href="${esc(o.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(nombre(p))} en ${esc(o.tienda)}">${texto || "Ver en " + esc(o.tienda)}</a>` : "";
+  const boton = (p, o = oferta(p), texto) => o.enlace ? `<a class="btn go" href="${esc(o.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(nombre(p))} en ${esc(o.tienda)}">${texto || "Ver en " + esc(o.tienda)}</a>` : "";
   const rebaja = p => p.antes > p.precio ? Math.round(100 - p.precio / p.antes * 100) : 0;
   const etiquetas = p => `${rebaja(p) ? `<span class="tag off">-${rebaja(p)} %</span>` : ""}${codoOk(p) ? '<span class="tag">Cuida el codo</span>' : ""}`;
   // base: "palas/" desde la portada, "" desde otra página de palas. pie: lo que el buscador añade debajo
