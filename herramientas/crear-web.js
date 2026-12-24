@@ -15,8 +15,10 @@
    Con --todas salen también las guías programadas (para revisarlas).
 
    Cada guía empieza con líneas "clave: valor" (titulo, seo, descripcion,
-   resumen, fecha, fuentes y, si quieres, actualizada y destacada: si), una
-   línea "---" y el texto en HTML. Dentro del texto puedes usar:
+   resumen, fecha, fuentes y, si quieres, actualizada, destacada: si,
+   fijada: AAAA-MM-DD, que la deja la primera hasta ese día, e imagen: la de
+   img/ que sale al compartirla), una línea "---" y el texto en HTML.
+   Dentro del texto puedes usar:
      {{dibujo:formas}}               dibujos de DIBUJOS, más abajo
      {{tienda:zapatillas|Texto}}     botón de afiliado; el nombre es el final
                                      de la url en CATEGORIAS_TIENDA (config.js)
@@ -25,7 +27,10 @@
                                      lo mismo, pero las busca: max y min (precio),
                                      nivel, forma, tacto, limite
      {{comparar:id-1,id-2,id-3}}     tabla comparativa
-   Los precios salen de palas.js cada vez que se publica. Una pala que ya no
+     {{hasta:20|id-1,id-2}}          palas y ropa o material (productos.js) que
+                                     cuestan 20 € o menos en este momento
+     {{whatsapp:Texto}}              botón para mandar la guía por WhatsApp
+   Los precios salen de palas.js y productos.js cada vez que se publica. Una pala que ya no
    está a la venta desaparece sola, así que no escribas precios en el texto.
    ===================================================================== */
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -80,9 +85,19 @@ function elegir(q, guia) {
 }
 const comprar = p => BP.boton(p, p.ofertas[0], "Ver en tienda");
 const notaPrecios = `<p class="precios">Precios del ${esc(FECHA_PALAS)}; manda el que marque la tienda. Enlaces de afiliado.</p>`;
+const fichaPala = p => `<li><span class="pic">${BP.foto(p)}</span><div><h3><a href="../palas/${esc(p.id)}.html">${esc(BP.nombre(p))}</a></h3><p>${[ETIQUETA[p.forma], p.tacto && "Goma " + ETIQUETA[p.tacto].toLowerCase(), peso(p), p.cara].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${euros(p.precio)}</strong>${comprar(p)}</div></div></li>`;
 function fichas(lista) {
   if (!lista.length) return `<p class="aviso">Ahora mismo no tenemos ninguna pala así con precio. Mira todas en el <a href="../index.html#buscador">buscador</a>.</p>`;
-  return `<ul class="palas">${lista.map(p => `<li><span class="pic">${BP.foto(p)}</span><div><h3><a href="../palas/${esc(p.id)}.html">${esc(BP.nombre(p))}</a></h3><p>${[ETIQUETA[p.forma], p.tacto && "Goma " + ETIQUETA[p.tacto].toLowerCase(), peso(p), p.cara].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${euros(p.precio)}</strong>${comprar(p)}</div></div></li>`).join("")}</ul>${notaPrecios}`;
+  return `<ul class="palas">${lista.map(fichaPala).join("")}</ul>${notaPrecios}`;
+}
+const PARA = { mujer: "Mujer", hombre: "Hombre", ninos: "Niños" };
+const PRODUCTOS = EQUIPO.preparar(ctx.window.PRODUCTOS);
+function regalos(max, ids, guia) {
+  const lista = ids.split(",").map(id => id.trim()).map(id => PALAS.find(p => p.id === id) || PRODUCTOS.find(p => p.id === id) || console.warn(`AVISO ${guia}: ya no está ${id}`))
+    .filter(p => p && p.precio <= max).sort((a, b) => a.precio - b.precio);
+  if (!lista.length) return `<p class="aviso">Ahora mismo no nos queda nada por este precio. Mira todo en <a href="../productos.html">ropa y material</a>.</p>`;
+  const deProducto = p => `<li><span class="pic">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" width="200" height="200" loading="lazy">` : ""}</span><div><h3>${esc(p.titulo)}</h3><p>${[p.marca, PARA[p.para]].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}</strong><a class="btn go" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en tienda</a></div></div></li>`;
+  return `<ul class="palas">${lista.map(p => p.ofertas ? fichaPala(p) : deProducto(p)).join("")}</ul>${notaPrecios}`;
 }
 function comparativa(lista) {
   if (lista.length < 2) return fichas(lista);
@@ -108,7 +123,7 @@ const guias = fs.readdirSync(DIR).filter(f => f.endsWith(".html")).map(f => {
   g.cambio = g.actualizada || g.fecha;
   g.cuerpo = texto.slice(corte + 5).trim();
   return g;
-}).filter(g => todas || g.fecha <= hoy).sort((a, b) => b.fecha.localeCompare(a.fecha) || !!b.destacada - !!a.destacada || a.archivo.localeCompare(b.archivo));
+}).filter(g => todas || g.fecha <= hoy).sort((a, b) => (b.fijada >= hoy) - (a.fijada >= hoy) || b.fecha.localeCompare(a.fecha) || !!b.destacada - !!a.destacada || a.archivo.localeCompare(b.archivo));
 const publicadas = new Set(guias.map(g => g.archivo));
 
 /* ---------- Páginas ---------- */
@@ -135,7 +150,7 @@ const pie = base => `<footer class="pie"><div class="wrap">
   <p>Precios y características orientativos; el precio final es el que marque la tienda.</p>
 </div></footer>`;
 // cabecera: franja azul con el título. Sin ella, la página pone el suyo dentro de cuerpo.
-const pagina = ({ titulo, descripcion, ruta, canonica, noindex, tipo, datos, imagen, menu: actual = "guias", cabecera, cuerpo, base = "../" }) => `<!DOCTYPE html>
+const pagina = ({ titulo, descripcion, ruta, canonica, noindex, tipo, datos, imagen, imagenGrande, menu: actual = "guias", cabecera, cuerpo, base = "../" }) => `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -149,7 +164,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : `<link rel="canoni
 <meta property="og:url" content="${URL_WEB}${ruta}">
 <meta property="og:image" content="${esc(imagen || URL_WEB + "img/compartir.png")}">
 <meta property="og:locale" content="es_ES">
-<meta name="twitter:card" content="${imagen ? "summary" : "summary_large_image"}">
+<meta name="twitter:card" content="${imagen && !imagenGrande ? "summary" : "summary_large_image"}">
 <link rel="icon" href="${base}img/icono.svg" type="image/svg+xml">
 ${FUENTES}
 <link rel="stylesheet" href="${base}css/base.css">
@@ -176,14 +191,16 @@ function paginaGuia(g) {
     .replace(/\{\{tienda:([\w-]+)\|([^}]+)\}\}/g, (_, c, t) => boton(c, t))
     .replace(/\{\{palas:([^}]+)\}\}/g, (_, q) => fichas(elegir(q, g.archivo)))
     .replace(/\{\{comparar:([^}]+)\}\}/g, (_, q) => comparativa(porId(q, g.archivo)))
+    .replace(/\{\{hasta:(\d+)\|([^}]+)\}\}/g, (_, max, ids) => regalos(+max, ids, g.archivo))
+    .replace(/\{\{whatsapp:([^}]+)\}\}/g, (_, t) => `<p><a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${g.titulo}: ${URL_WEB}guias/${g.archivo}`)}" target="_blank" rel="noopener">${esc(t)}</a></p>`)
     // Un enlace a una guía que todavía no ha salido se queda en texto normal
     .replace(/<a href="([\w-]+\.html)">([\s\S]*?)<\/a>/g, (todo, f, t) => publicadas.has(f) ? todo : t);
   const fuentes = g.fuentes.split(" ; ").map(s => s.split(" | ")).map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("");
   const quien = { "@type": "Organization", name: "Buscapalas", url: URL_WEB };
   return pagina({
-    titulo: g.seo, descripcion: g.descripcion, ruta: "guias/" + g.archivo, tipo: "article",
+    titulo: g.seo, descripcion: g.descripcion, ruta: "guias/" + g.archivo, tipo: "article", imagen: g.imagen && URL_WEB + "img/" + g.imagen, imagenGrande: true,
     datos: { "@context": "https://schema.org", "@type": "Article", headline: g.titulo, description: g.descripcion, inLanguage: "es", datePublished: g.fecha, dateModified: g.cambio, mainEntityOfPage: URL_WEB + "guias/" + g.archivo, author: quien, publisher: quien },
-    cabecera: `<h1>${esc(g.titulo)}</h1><p>${g.actualizada ? "Actualizada" : "Publicada"} el <time datetime="${g.cambio}">${fechaLarga(g.cambio)}</time>${/\{\{(tienda|palas|comparar):/.test(g.cuerpo) ? ". Contiene enlaces de afiliado." : ""}</p>`,
+    cabecera: `<h1>${esc(g.titulo)}</h1><p>${g.actualizada ? "Actualizada" : "Publicada"} el <time datetime="${g.cambio}">${fechaLarga(g.cambio)}</time>${/\{\{(tienda|palas|comparar|hasta):/.test(g.cuerpo) ? ". Contiene enlaces de afiliado." : ""}</p>`,
     cuerpo: `<div class="wrap"><article class="texto">\n${cuerpo}\n</article>\n<section class="fin"><h2>De dónde sale esta información</h2><ul>${fuentes}</ul><p>Preparamos las guías con ayuda de inteligencia artificial a partir de estas fuentes. No hemos probado en pista los productos que se mencionan. ¿Ves un error? Escríbenos desde el <a href="../legal.html">aviso legal</a>.</p></section></div>`
   });
 }
@@ -192,7 +209,6 @@ function paginaGuia(g) {
 // Cada página .html sale con sus enlaces de Awin marcados con el nombre de la página (js/medir.js)
 const esListado = f => f.startsWith("palas/") && !PALAS.some(p => f === `palas/${p.id}.html`);
 const escribir = (f, t) => { if (f.endsWith(".html")) t = MEDIR.marcarHtml(t, MEDIR.pagina(f, esListado(f))); const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
-const PARA = { mujer: "Mujer", hombre: "Hombre", ninos: "Niños" };
 const tarjetaEquipo = p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`;
 const PRECIOS_NOTA = '<p class="precios">El precio final es el que marque la tienda. Enlaces de afiliado.</p>';
 const palas = require("./paginas-palas.js")({ BP, PALAS, OPINIONES, FECHA: FECHA_PALAS, URL_WEB, guias, pagina });
@@ -202,7 +218,7 @@ const ofertas = require("./pagina-ofertas.js")({ BP, PALAS, FECHA: FECHA_PALAS, 
   inicio: Object.values(historial).reduce((m, h) => !m || h[0][0] < m ? h[0][0] : m, "") });
 const atajos = palas.cats.map(c => `<a href="palas/${c.archivo}.html">${BP.dibujo(c.forma, "currentColor")}<span><strong>${esc(c.corto)}</strong>${c.palas.length === 1 ? "1 pala" : c.palas.length + " palas"} desde ${euros(c.palas[0].precio)}</span></a>`).join("\n    ");
 for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "js/medir.js", "img/icono.svg"]) escribir(f, leer(f));
-fs.copyFileSync(path.join(RAIZ, "img/compartir.png"), path.join(SALIDA, "img/compartir.png"));
+for (const f of fs.readdirSync(path.join(RAIZ, "img")).filter(f => f.endsWith(".png"))) fs.copyFileSync(path.join(RAIZ, "img", f), path.join(SALIDA, "img", f));
 // index.html y productos.html llevan marcas <!-- NOMBRE --> donde va lo que se genera
 function rellenar(archivo, marcas) {
   let t = leer(archivo);
