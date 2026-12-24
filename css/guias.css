@@ -11,6 +11,8 @@ main>.wrap{padding-block:32px 56px}
 table{border-collapse:collapse;width:100%;background:var(--panel);margin:0 0 20px;font-size:16px}
 th,td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.4}
 thead th{background:var(--court);color:#fff;font-weight:600}
+.texto thead th a:not(.btn){color:#fff}
+.texto>h3{font-size:26px;margin:26px 0 10px}
 figure{margin:20px 0 24px;background:var(--court);color:#fff;border-radius:14px;padding:18px}
 figure>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;text-align:center}
 figure svg{height:170px;max-width:100%}
@@ -26,6 +28,7 @@ figure span{font-size:14px;line-height:1.35;display:block;color:#e3edfb}
 .texto .palas p{margin:4px 0 10px;font-size:15px;line-height:1.4;color:var(--muted)}
 .compra{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .compra strong{font:700 26px/1 "Barlow Condensed",sans-serif}
+.compra small{font:400 14px Barlow,sans-serif;color:var(--muted)}
 .texto .precios{font-size:14px;color:var(--muted);margin-top:-6px}
 .scroll{overflow-x:auto}
 .comparar{table-layout:fixed}
