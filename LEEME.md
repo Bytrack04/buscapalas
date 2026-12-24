@@ -2,7 +2,7 @@
 
 Web de afiliados de pádel con buscador de palas y sección de ropa, material y accesorios.
 
-- `index.html`: la web (buscador, asistente, comparador, guía).
+- `index.html`: la web (buscador, asistente, comparador, guía y ficha de cada pala).
 - `productos.html`: ropa, zapatillas, paleteros, pelotas y material de deporte, por categorías, con ficha de cada producto.
 - `legal.html`: aviso legal, privacidad y cookies.
 - `config.js`: tus correcciones a mano (CORRECCIONES, EXCLUIR, CATEGORIAS_TIENDA) y TIENDAS, la lista de tiendas de Awin en las que estás aprobado: las demás se ignoran. Es el único archivo que tocas.

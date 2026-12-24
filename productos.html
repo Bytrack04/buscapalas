@@ -204,10 +204,17 @@ const precio = p => `<span class="price">${p.desde?"<small>desde </small>":""}${
 const boton = p => `<a class="btn" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/,""))}</a>`;
 const card = p => `<article class="card"><button type="button" class="ver" data-id="${esc(p.id)}" aria-haspopup="dialog">${foto(p)}<span><span class="brand">${esc(p.marca)}</span><span class="t2">${esc(p.titulo)}</span></span><span class="specs">${datos(p)}</span><span class="mas">Ver ficha</span></button>
   <div class="foot">${precio(p)}${boton(p)}</div></article>`;
+// Sin descripción de la tienda se escribe una con los datos del producto, sin añadir características que no sabemos
+function describe(p){
+  const n = plano(p.nombre), t = (p.tonos||[]).filter(Boolean);
+  const uso = /tenis/.test(n) ? "para jugar al tenis"+(/padel/.test(n)?" y al pádel":"") : p.padel ? "para jugar al pádel" : "para entrenar y hacer deporte";
+  const colores = t.length && t.length<=6 ? (t.length>1 ? "Colores: "+t.slice(0,-1).join(", ")+" y "+t[t.length-1] : "Color: "+t[0])+". " : p.colores>1 ? "Hay "+p.colores+" colores. " : "";
+  return `${p.titulo}${plano(p.titulo).includes(plano(p.marca)) ? "" : " de "+p.marca}, ${uso}. ${p.para ? "Modelo de "+PARA[p.para].toLowerCase()+". " : ""}${colores}Cuesta ${p.desde?"desde ":""}${eur(p.precio)} en ${p.tienda.replace(/ ES$/,"")}.`;
+}
 function abre(p){
   $("ficha-c").innerHTML = `<div class="fi">${foto(p)}<div><span class="brand">${esc(p.marca)}</span><h2 id="ficha-t">${esc(p.titulo)}</h2>
     <div class="specs"><b>${esc(TIPOS[p.cat])}</b>${p.padel?"<b>Pádel y tenis</b>":""}${datos(p)}</div>
-    ${p.desc?`<p>${esc(p.desc)}</p><p class="src">Descripción de ${esc(p.tienda.replace(/ ES$/,""))}. Tallas, colores y, si las hay, opiniones de compradores, en la tienda.</p>`:"<p>En la tienda tienes la descripción completa, las tallas y, si las hay, opiniones de compradores.</p>"}
+    <p>${esc(p.desc||describe(p))}</p>${p.desc?`<p class="src">Descripción de ${esc(p.tienda.replace(/ ES$/,""))}</p>`:""}
     ${precio(p)}${boton(p)}</div></div>`;
   $("ficha").showModal(); $("ficha").scrollTop = 0;
   history.pushState({ficha:1},""); // así el botón de atrás del móvil cierra la ficha y no la página
