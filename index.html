@@ -72,6 +72,9 @@ input[type=range]{width:100%;accent-color:var(--court2);height:28px}
 .check{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--court2)}
 .cmp{font-size:14px;margin-bottom:-8px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+#puestos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#puestos button{font:600 15px/1.2 Barlow,sans-serif;min-height:44px;padding:6px 14px;border-radius:8px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+#puestos button:hover{background:var(--court);color:#fff}#puestos .todo{background:var(--ball);color:var(--ballink)}#puestos .todo:hover{background:#e6fb6a;color:var(--ballink)}
 .bar h2{font-size:36px}.bar select{width:auto}
 .empty{background:var(--soft);border-radius:12px;padding:28px;text-align:center;grid-column:1/-1}
 .note{font-size:14px;color:var(--muted);margin-top:14px}
@@ -150,6 +153,7 @@ th{font-weight:600;color:var(--muted)}thead th{color:var(--ink)}
   <div>
     <div class="bar"><h2 id="count" aria-live="polite"></h2>
       <label>Ordenar por <select id="orden"><option value="rec">Recomendadas</option><option value="pa">Precio: de menor a mayor</option><option value="pd">Precio: de mayor a menor</option><option value="peso">Más ligeras</option></select></label></div>
+    <div id="puestos" role="group" aria-label="Filtros puestos" hidden></div>
     <div class="grid" id="grid" data-medir="portada-buscador"></div>
     <button class="btn ghost" type="button" id="more" style="display:none;width:100%;margin-top:16px"></button>
     <p class="note" id="upd"></p>
@@ -197,8 +201,15 @@ const PMAX = Math.max(250, Math.ceil(Math.max(0,...P.map(p=>p.precio))/50)*50), 
 $("precio").max = PMAX;
 const DEF = {q:"",nivel:[],forma:[],juego:[],tacto:[],peso:375,precio:PMAX,marca:"",codo:false,orden:"rec"};
 let S = {...DEF}, cmp = [], ver = PASO;
-try { const s = JSON.parse(localStorage.getItem("bp-filtros")||"null"); if (s) S = {...DEF,...s,precio:Math.min(s.precio??PMAX,PMAX)}; cmp = JSON.parse(localStorage.getItem("bp-cmp")||"[]").filter(k=>P.some(p=>p.id===k)); } catch(e) {}
-const save = () => { try { localStorage.setItem("bp-filtros",JSON.stringify(S)); localStorage.setItem("bp-cmp",JSON.stringify(cmp)); } catch(e) {} };
+// Los filtros solo se recuperan al volver atrás desde una pala: una visita nueva empieza siempre con todas.
+// Antes se guardaban en localStorage "bp-filtros"; se borra lo que quede en el navegador de quien ya vino.
+try {
+  localStorage.removeItem("bp-filtros");
+  const atras = (performance.getEntriesByType("navigation")[0]||{}).type==="back_forward";
+  const s = atras && JSON.parse(sessionStorage.getItem("bp-filtros")||"null"); if (s) S = {...DEF,...s};
+  cmp = JSON.parse(localStorage.getItem("bp-cmp")||"[]").filter(k=>P.some(p=>p.id===k));
+} catch(e) {}
+const save = () => { try { sessionStorage.setItem("bp-filtros",JSON.stringify(S)); localStorage.setItem("bp-cmp",JSON.stringify(cmp)); } catch(e) {} };
 
 /* Recomendación de la portada: cambia con cada respuesta */
 function elige(ev){
@@ -249,11 +260,22 @@ function filtered(){
   return r;
 }
 const card = p => BP.tarjeta(p, "palas/", `<label class="check cmp"><input type="checkbox" data-cmp="${esc(p.id)}" ${cmp.includes(p.id)?"checked":""}> Comparar</label>`);
+// Filtros puestos: [clave, valor, texto]
+const activos = () => [
+  ...(S.q.trim() ? [["q","",`“${S.q.trim()}”`]] : []),
+  ...Object.keys(GROUPS).flatMap(g => S[g].map(v => [g,v,g==="tacto" ? "Tacto "+L[v].toLowerCase() : L[v]])),
+  ...(S.precio<PMAX ? [["precio","","Hasta "+S.precio+" €"]] : []),
+  ...(S.peso<375 ? [["peso","","Hasta "+S.peso+" g"]] : []),
+  ...(S.marca ? [["marca","",S.marca]] : []),
+  ...(S.codo ? [["codo","","Cuida el codo"]] : [])];
 function render(keep){
   if (!keep) ver = PASO;
   const r = filtered();
   $("pesov").textContent = S.peso>=375?"Sin límite":S.peso+" g"; $("preciov").textContent = S.precio>=PMAX?"Sin límite":S.precio+" €";
-  $("count").textContent = r.length===1 ? "1 pala" : r.length+" palas";
+  const puestos = activos();
+  $("count").textContent = puestos.length ? r.length+" de "+P.length+" palas" : P.length+" palas";
+  $("puestos").hidden = !puestos.length;
+  $("puestos").innerHTML = puestos.map(([k,v,t])=>`<button type="button" data-quita="${k}" data-valor="${esc(v)}" aria-label="Quitar filtro: ${esc(t)}">${esc(t)} <b aria-hidden="true">×</b></button>`).join("")+'<button type="button" class="todo" data-reset>Ver todas las palas</button>';
   $("grid").innerHTML = r.length ? r.slice(0,ver).map(card).join("") : `<div class="empty"><h3>Ninguna pala cumple todos los filtros</h3><p>Prueba a subir el precio máximo o quitar algún filtro.</p><button class="btn" type="button" data-reset>Quitar filtros</button></div>`;
   $("more").style.display = r.length>ver ? "block" : "none";
   $("more").textContent = "Ver más palas ("+(r.length-ver)+" más)";
@@ -285,7 +307,12 @@ $("peso").addEventListener("input", e=>{S.peso=+e.target.value; render();});
 $("precio").addEventListener("input", e=>{S.precio=+e.target.value; render();});
 const reset = () => { S={...DEF}; syncUI(); render(); };
 $("reset").addEventListener("click", reset);
-$("grid").addEventListener("click", e => { if (e.target.closest("[data-reset]")) reset(); });
+$("buscador").addEventListener("click", e => {
+  if (e.target.closest("[data-reset]")) return reset();
+  const b = e.target.closest("[data-quita]"); if (!b) return;
+  const k = b.dataset.quita; S[k] = GROUPS[k] ? S[k].filter(v=>v!==b.dataset.valor) : DEF[k];
+  syncUI(); render();
+});
 $("more").addEventListener("click", () => { ver += PASO; render(true); });
 $("seecmp").addEventListener("click", () => { if (cmp.length<2){ $("traytxt").textContent="Elige al menos 2 palas para comparar"; return; } $("compare").scrollIntoView({behavior:"smooth"}); });
 $("clrcmp").addEventListener("click", () => { cmp=[]; render(true); });
