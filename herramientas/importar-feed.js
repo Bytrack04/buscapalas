@@ -164,6 +164,15 @@ function partes(nombre) {
   if (t.length > 1 && t[0].split(" ").length < 3) return { base: t.join(" - "), color: "" };
   return { base: t[0], color: t.slice(1).join(" ") };
 }
+// Resumen para la ficha: las primeras frases enteras de la descripción de la tienda, sin inventar nada
+const MAX_DESC = 320;
+function resumen(texto) {
+  const t = texto.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  if (/^Descubre .* en adidas\.es/i.test(t)) return ""; // texto de relleno, igual en todos
+  let s = "";
+  for (const f of t.match(/.+?(?:[.!?](?=\s|$)|$)/g) || []) { if ((s + f).length > MAX_DESC) break; s += f; }
+  return s.trim() || (t ? t.slice(0, MAX_DESC).replace(/\s+\S*$/, "") + "…" : "");
+}
 function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const cat = [col(r, "category_name"), col(r, "merchant_category", "product_type", "google_product_category")].join(" ");
   if (soloPadel && !/\bpadel\b/.test(norm(nombre))) return false;
@@ -172,6 +181,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const { base, color } = partes(nombre), id = clave(tienda, base);
   const antes = num(col(r, "rrp_price", "base_price", "price"));
   const g = mapa.get(id) || { id, nombre: base, marca: col(r, "brand_name", "brand") || marca, tipo, genero: generoDe(nombre) || (/^(sujetadores|faldas)$/.test(tipo) ? "mujer" : ""), padel: /\b(padel|tenis)\b/.test(norm(nombre + " " + cat + " " + tienda.replace(/-/g, " "))), colores: new Set(), precio: Infinity, antes: 0, max: 0, tienda };
+  g.desc = g.desc || resumen(col(r, "description", "product_short_description"));
   if (color) g.colores.add(norm(color));
   if (precio < g.precio) Object.assign(g, { precio, antes: antes > precio ? antes : 0, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link"), imagen: col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link") });
   g.max = Math.max(g.max, precio);
