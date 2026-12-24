@@ -11,6 +11,7 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `herramientas/importar-feed.js`: lee los feeds de Awin y crea `palas.js` y `productos.js`. Si un feed no trae palas, las que hay se conservan; si una tienda no viene en los feeds, sus productos se conservan.
 - `contenido/guias/`: un archivo por guía. Si la `fecha` es futura, sale sola ese día.
 - `herramientas/crear-web.js`: prepara la web (guías, portada y `sitemap.xml`) en `_site`. Con `--todas` incluye las guías programadas.
+- `googled9c988d03aa6d5a5.html`: demuestra a Google Search Console que la web es tuya. No lo borres.
 - `css/guias.css`: el estilo de las guías.
 - `.github/workflows/actualizar-palas.yml`: cada día a las 6:00 descarga los feeds y publica la web en GitHub Pages.
 
