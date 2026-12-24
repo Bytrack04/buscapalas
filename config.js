@@ -14,6 +14,8 @@
      tu enlace de afiliado. Sirve para tiendas sin feed.
    ===================================================================== */
 window.CONFIG = {
+  URL_WEB: "https://bytrack04.github.io/buscapalas/",   // cámbiala aquí (y en los "canonical" de index.html y productos.html) si compras un dominio
+  VERIFICACION_GOOGLE: "",   // el código que da Google Search Console, solo lo que va en content="..."
   CORRECCIONES: {
     // "nox-at10-genius-18k-2026": { forma: "lagrima", nivel: ["avanzado"], tacto: "duro" },
     // "bullpadel-vertex-04-2025": { nota: "Pegada máxima en el remate; exige buen brazo." }

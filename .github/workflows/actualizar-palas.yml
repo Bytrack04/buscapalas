@@ -45,10 +45,9 @@ jobs:
             git push
           fi
 
-      - name: Preparar los archivos de la web
+      - name: Preparar la web, con las guías que ya toca publicar
         run: |
-          mkdir _site
-          cp index.html productos.html legal.html config.js palas.js productos.js _site/
+          node herramientas/crear-web.js _site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
