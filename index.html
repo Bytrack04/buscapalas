@@ -89,6 +89,9 @@ input[type=range]{width:100%;accent-color:var(--court2);height:28px}
 table{border-collapse:collapse;width:100%;background:var(--panel);border-radius:14px}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--muted);white-space:nowrap}
+.more-kit{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--court);color:#fff;border-radius:14px;padding:22px;margin-bottom:28px}
+.more-kit h2{font-size:28px}.more-kit p{margin:6px 0 0;max-width:44em}
+.more-kit a{display:inline-flex;align-items:center;text-decoration:none}
 .guide{background:var(--panel);border-block:1px solid var(--line)}
 .guide .wrap{padding-block:40px}
 .guide h2{font-size:clamp(30px,4vw,40px);margin-bottom:18px}
@@ -107,7 +110,7 @@ footer a{color:#fff}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#"><i></i>Buscapalas</a>
-  <ul><li><a href="#buscador">Buscador</a></li><li><a href="#guia">Cómo elegir pala</a></li><li><a href="legal.html">Aviso legal</a></li></ul>
+  <ul><li><a href="#buscador">Buscador</a></li><li><a href="productos.html">Ropa y material</a></li><li><a href="#guia">Cómo elegir pala</a></li><li><a href="legal.html">Aviso legal</a></li></ul>
 </div></nav>
 
 <header class="hero">
@@ -160,6 +163,8 @@ footer a{color:#fff}
 </div></main>
 
 <div id="tray"><div class="wrap"><span id="traytxt"></span><span><button class="btn" type="button" id="seecmp">Ver comparativa</button> <button class="btn ghost" type="button" id="clrcmp" style="color:inherit;border-color:currentColor">Vaciar</button></span></div></div>
+
+<div class="wrap"><section class="more-kit"><div><h2>Completa tu equipo</h2><p>Zapatillas, paleteros, pelotas, grips, ropa y material para entrenar.</p></div><a class="btn" href="productos.html">Ver ropa y material</a></section></div>
 
 <section class="guide" id="guia"><div class="wrap">
   <h2>Cómo elegir pala de pádel: lo que de verdad importa</h2>
