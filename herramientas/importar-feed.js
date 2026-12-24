@@ -167,7 +167,7 @@ function partes(nombre) {
 // Resumen para la ficha: las primeras frases enteras de la descripción de la tienda, sin inventar nada
 const MAX_DESC = 320;
 function resumen(texto) {
-  const t = texto.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const t = texto.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/([a-záéíóúñ)\d])\.(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ])/g, "$1. ").replace(/\s+/g, " ").replace(/([.!?])(?: \.)+/g, "$1").trim();
   if (/^Descubre .* en adidas\.es/i.test(t)) return ""; // texto de relleno, igual en todos
   let s = "";
   for (const f of t.match(/.+?(?:[.!?](?=\s|$)|$)/g) || []) { if ((s + f).length > MAX_DESC) break; s += f; }
@@ -182,7 +182,9 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const antes = num(col(r, "rrp_price", "base_price", "price"));
   const g = mapa.get(id) || { id, nombre: base, marca: col(r, "brand_name", "brand") || marca, tipo, genero: generoDe(nombre) || (/^(sujetadores|faldas)$/.test(tipo) ? "mujer" : ""), padel: /\b(padel|tenis)\b/.test(norm(nombre + " " + cat + " " + tienda.replace(/-/g, " "))), colores: new Set(), precio: Infinity, antes: 0, max: 0, tienda };
   g.desc = g.desc || resumen(col(r, "description", "product_short_description"));
-  if (color) g.colores.add(norm(color));
+  // Adidas no describe el producto, pero en su texto de relleno sí dice el color
+  const tono = color || (/ de color (.+?) en adidas\.es/i.exec(col(r, "description")) || [])[1];
+  if (tono) g.colores.add(norm(color) || tono.toLowerCase());
   if (precio < g.precio) Object.assign(g, { precio, antes: antes > precio ? antes : 0, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link"), imagen: col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link") });
   g.max = Math.max(g.max, precio);
   mapa.set(id, g);
@@ -230,6 +232,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
       const oferta = { tienda, precio, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link") };
       const g = grupos.get(id) || { id, marca, modelo, textos: [], imagen: "", antes: 0, ofertas: [] };
       if (mano) { g.mano = mano; g.codigo = codigo(col(r, "merchant_deep_link")); }
+      g.desc = g.desc || resumen(col(r, "description", "product_short_description"));
       g.textos.push(texto); g.imagen = g.imagen || col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link");
       if (antes > precio) g.antes = Math.max(g.antes, antes);
       const ya = g.ofertas.find(o => o.tienda === oferta.tienda);
@@ -258,14 +261,14 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const palas = [...grupos.values()].map(g => {
     g.ofertas.sort((a, b) => a.precio - b.precio);
     const precio = g.ofertas[0].precio, c = clasificar(g.textos.join(" "), precio, g.modelo);
-    const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", imagen: g.imagen, precio, antes: g.antes > precio ? g.antes : 0, ofertas: g.ofertas };
+    const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", desc: g.desc, imagen: g.imagen, precio, antes: g.antes > precio ? g.antes : 0, ofertas: g.ofertas };
     if (g.mano) { // los datos copiados de la ficha valen más que los deducidos del texto del feed
       for (const k of ["forma", "peso", "cara", "nucleo", "tacto", "nivel", "juego", "balance", "nota"]) if (g.mano[k] && g.mano[k].length !== 0) p[k] = g.mano[k];
       p.ficha = g.codigo; // el enlace de Awin no lleva el código, y mañana hará falta
     }
     return Object.assign(p, CORR[g.id] || {}); // tus correcciones a mano mandan
   }).concat(conservadas).sort((a, b) => a.marca.localeCompare(b.marca) || a.precio - b.precio);
-  const nuevos = [...otros.values()].filter(p => !EXCL.has(p.id)).map(({ max, colores, ...p }) => ({ ...p, colores: colores.size, desde: max > p.precio }));
+  const nuevos = [...otros.values()].filter(p => !EXCL.has(p.id)).map(({ max, colores, ...p }) => ({ ...p, colores: colores.size, ...(p.desc ? {} : { tonos: [...colores] }), desde: max > p.precio }));
   if (!palas.length && !nuevos.length) { console.log("::warning::Los feeds no traen palas ni productos de deporte de tus tiendas. No se cambia nada."); return; }
   const hoy = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
   const aviso = "/* Archivo generado automáticamente por herramientas/importar-feed.js. No lo edites a mano:\n   para corregir o quitar algo usa config.js. */\n";
