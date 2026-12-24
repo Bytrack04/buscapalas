@@ -18,44 +18,60 @@
    compresión gzip o ninguna, y marca "todas las columnas".
    No necesita instalar nada: solo Node 18 o más nuevo.
    ===================================================================== */
+const { Readable, pipeline } = require("stream");
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), vm = require("vm");
 const RAIZ = path.join(__dirname, "..");
 
 /* ---------- 1. Leer feeds ---------- */
-async function leer(fuente) {
-  let buf;
+// Se leen por trozos, sin cargarlos enteros: un feed de una tienda grande pesa cientos de megas
+async function* trozos(fuente) {
+  let datos;
   if (/^https?:\/\//i.test(fuente)) {
     const r = await fetch(fuente);
-    if (!r.ok) throw new Error("No se pudo descargar el feed (" + r.status + "): " + fuente.replace(/apikey\/[^/]+/i, "apikey/***"));
-    buf = Buffer.from(await r.arrayBuffer());
-  } else buf = fs.readFileSync(fuente);
-  if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
-  if (buf[0] === 0x50 && buf[1] === 0x4b) throw new Error("El feed viene en ZIP: en Awin elige compresión gzip o ninguna.");
-  return buf.toString("utf8").replace(/^﻿/, "");
+    if (!r.ok) throw new Error("respuesta " + r.status + " de Awin");
+    datos = Readable.fromWeb(r.body);
+  } else datos = fs.createReadStream(fuente);
+  const it = datos[Symbol.asyncIterator](), primero = await it.next();
+  const b = primero.value || Buffer.alloc(0);
+  if (b[0] === 0x50 && b[1] === 0x4b) throw new Error("viene en ZIP: en Awin elige compresión gzip o ninguna");
+  const todo = Readable.from((async function* () { yield b; for (let x; !(x = await it.next()).done;) yield x.value; })());
+  const texto = new TextDecoder("utf-8"); // quita también la marca BOM del principio
+  const salida = b[0] === 0x1f && b[1] === 0x8b ? pipeline(todo, zlib.createGunzip(), () => {}) : todo;
+  for await (const c of salida) yield texto.decode(c, { stream: true });
 }
-function csv(texto) {
-  const filas = [], sep = (texto.split("\n")[0].match(/[;|\t]/g) || []).length > (texto.split("\n")[0].match(/,/g) || []).length ? texto.split("\n")[0].match(/[;|\t]/)[0] : ",";
-  let fila = [], campo = "", comillas = false;
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i];
-    if (comillas) {
-      if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else comillas = false; }
+async function* filasDe(fuente) {
+  let cab = null, sep = "", inicio = "", fila = [], campo = "", comillas = false, cierre = false, cr = false;
+  const lista = f => {
+    if (!cab) { cab = f.map(h => h.trim().toLowerCase()); return null; }
+    return f.length > 1 ? Object.fromEntries(cab.map((h, i) => [h, (f[i] || "").trim()])) : null;
+  };
+  for await (let t of trozos(fuente)) {
+    if (!sep) { // el separador se decide con la primera línea completa
+      inicio += t; if (!inicio.includes("\n")) continue;
+      const l = inicio.split("\n")[0], otro = l.match(/[;|\t]/g) || [];
+      sep = otro.length > (l.match(/,/g) || []).length ? otro[0] : ","; t = inicio;
+    }
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (comillas && !cierre) { if (c === '"') cierre = true; else campo += c; continue; }
+      if (cierre) { cierre = false; if (c === '"') { campo += '"'; continue; } comillas = false; }
+      if (c === "\n" && cr) { cr = false; continue; }
+      cr = c === "\r";
+      if (c === '"') comillas = true;
+      else if (c === sep) { fila.push(campo); campo = ""; }
+      else if (c === "\n" || c === "\r") { fila.push(campo); const o = lista(fila); fila = []; campo = ""; if (o) yield o; }
       else campo += c;
-    } else if (c === '"') comillas = true;
-    else if (c === sep) { fila.push(campo); campo = ""; }
-    else if (c === "\n" || c === "\r") { if (c === "\r" && texto[i + 1] === "\n") i++; fila.push(campo); filas.push(fila); fila = []; campo = ""; }
-    else campo += c;
+    }
   }
-  if (campo || fila.length) { fila.push(campo); filas.push(fila); }
-  const cab = filas.shift().map(h => h.trim().toLowerCase());
-  return filas.filter(f => f.length > 1).map(f => Object.fromEntries(cab.map((h, i) => [h, (f[i] || "").trim()])));
+  if (campo || fila.length) { fila.push(campo); const o = lista(fila); if (o) yield o; }
 }
 // Nombres de columna posibles (formato Awin clásico y formato Google)
 const col = (r, ...n) => { for (const k of n) if (r[k]) return r[k]; return ""; };
 
 /* ---------- 2. ¿Es una pala? ---------- */
-const NO_PALA = /paletero|funda|protector|grip|mochila|bolsa|bols[oó]n|pelota|bola|zapatilla|camiseta|pantal|falda|cord[oó]n|mu[ñn]equera|calcet|gorra|visera|\bpack\b|\bkit\b|\bmini\b|junior|\bjr\b|infantil|ni[ñn][oa]|llavero|antivibrador|raquetero|cinta|toalla|red de|poste/i;
-const esPala = t => /\bpalas?\b|padel racket|paddle racket|raqueta de p[aá]del/i.test(t) && !NO_PALA.test(t);
+const NO_PALA = /paletero|funda|protector|grip|mochila|bolsa|bols[oó]n|pelota|bola|zapatilla|camiseta|pantal|falda|cord[oó]n|mu[ñn]equera|calcet|gorra|visera|\bpack\b|\bkit\b|\bmini\b|junior|\bjr\b|infantil|ni[ñn][oa]|llavero|antivibrador|raquetero|cinta|toalla|red de|poste|playa|jard[ií]n|ping|tenis de mesa/i;
+// Una tienda grande vende también palas de cocina o de obra: tiene que hablar de pádel en algún sitio
+const esPala = (t, texto) => /padel|paddle/.test(norm(texto)) && /\bpalas?\b|padel racket|paddle racket|raqueta de p[aá]del/i.test(t) && !NO_PALA.test(t);
 
 /* ---------- 3. Clasificar ---------- */
 const MARCAS = ["Bullpadel","Nox","Adidas","Head","Babolat","Siux","Starvie","Wilson","Drop Shot","Vibor-A","Black Crown","Royal Padel","Varlion","Dunlop","Kombat","Enebe","Joma","Kuikma","Oxdog","Akkeron","Lok","Puma","Slazenger","Tecnifibre","Vairo","Softee","Endless","Cartri","Mystica","Dropshot","Orygen","StarVie","Bull Padel","Hirostar","Middle Moon","Sane","Wingpadel","Prince","Asics","Tactical Padel","Sixtus","Vision"];
@@ -170,44 +186,57 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
   const ctx = { window: {} }; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(RAIZ, "config.js"), "utf8"), ctx);
   const CFG = ctx.window.CONFIG || {}, CORR = CFG.CORRECCIONES || {}, EXCL = new Set(CFG.EXCLUIR || []);
-  const TIENDAS = CFG.TIENDAS || {}, SIN_PROGRAMA = new Set((CFG.EXCLUIR_TIENDAS || []).map(String));
+  const TIENDAS = CFG.TIENDAS || {}, sinPrograma = new Map();
   const grupos = new Map(), otros = new Map(), tiendas = new Set(); let vistos = 0, descartados = 0;
-  for (const f of fuentes) {
-    const filas = csv(await leer(f));
-    for (const r of filas) {
+  // Las palas puestas a mano se reconocen por el código de producto del enlace, para no repetirlas con otro nombre
+  const archivoPalas = path.join(RAIZ, "palas.js"), antesPalas = { window: {} }; vm.createContext(antesPalas);
+  if (fs.existsSync(archivoPalas)) vm.runInContext(fs.readFileSync(archivoPalas, "utf8"), antesPalas);
+  const codigo = u => (decodeURIComponent(u || "").match(/elcorteingles\.es\/.*?\/(A\d+|MP_\d+_[^-\/]+)-/) || [])[1];
+  const aMano = new Map((antesPalas.window.PALAS || []).filter(p => p.manual || p.ficha).flatMap(p => p.ofertas.map(o => [codigo(o.enlace), p])).filter(([c]) => c));
+  let fallos = 0;
+  for (const [n, f] of fuentes.entries()) try {
+    for await (const r of filasDe(f)) {
       vistos++;
       const idTienda = col(r, "merchant_id", "advertiser_id"), T = TIENDAS[idTienda] || {};
-      if (SIN_PROGRAMA.has(idTienda)) { descartados++; continue; }
+      if (idTienda && !TIENDAS[idTienda]) { // sin estar aprobado en el programa, los enlaces no dan comisión
+        const k = col(r, "merchant_name", "advertiser_name") + " (" + idTienda + ")";
+        sinPrograma.set(k, (sinPrograma.get(k) || 0) + 1); descartados++; continue;
+      }
       const { nombre, marca: marcaNombre } = separarMarca(col(r, "product_name", "title", "name"));
       const texto = [nombre, col(r, "category_name"), col(r, "merchant_category", "product_type", "google_product_category"), col(r, "description", "product_short_description"), col(r, "specifications", "keywords")].join(" ");
       const stock = norm(col(r, "in_stock", "availability", "stock_status"));
       const precio = num(col(r, "search_price", "display_price", "sale_price", "price", "store_price"));
       if (!nombre || !precio || /^(0|false|no|out of stock|out_of_stock|agotado)$/.test(stock)) { descartados++; continue; }
       const tienda = T.nombre || col(r, "merchant_name", "advertiser_name") || "Tienda";
-      if (!esPala(nombre + " " + col(r, "merchant_category", "category_name", "product_type"))) {
+      if (!esPala(nombre + " " + col(r, "merchant_category", "category_name", "product_type"), texto)) {
         if (anadirProducto(otros, r, nombre, precio, tienda, T.soloPadel, marcaNombre || T.marca || "")) tiendas.add(tienda); else descartados++;
         continue;
       }
-      const marca = marcaNombre || marcaDe(r, nombre), modelo = mayusculas(modeloDe(nombre, marca)), id = clave(marca, modelo);
+      const mano = aMano.get(codigo(col(r, "merchant_deep_link")));
+      const marca = mano ? mano.marca : marcaNombre || marcaDe(r, nombre), modelo = mano ? mano.modelo : mayusculas(modeloDe(nombre, marca));
+      const id = mano ? mano.id : clave(marca, modelo);
       if (EXCL.has(id)) continue;
       const antes = num(col(r, "rrp_price", "base_price", "price"));
       const oferta = { tienda, precio, enlace: col(r, "aw_deep_link", "link", "merchant_deep_link") };
       const g = grupos.get(id) || { id, marca, modelo, textos: [], imagen: "", antes: 0, ofertas: [] };
+      if (mano) g.mano = mano;
       g.textos.push(texto); g.imagen = g.imagen || col(r, "aw_image_url", "merchant_image_url", "large_image", "image_link");
       if (antes > precio) g.antes = Math.max(g.antes, antes);
       const ya = g.ofertas.find(o => o.tienda === oferta.tienda);
       if (!ya) g.ofertas.push(oferta); else if (precio < ya.precio) Object.assign(ya, oferta);
       grupos.set(id, g);
     }
+  } catch (e) { // nunca se escribe la URL: lleva la clave de Awin
+    fallos++; console.log(`::warning::El feed ${n + 1} de ${fuentes.length} no se ha podido leer (${String(e.message).replace(/https?:\S+/g, "URL")}). Se conserva lo que había.`);
   }
+  if (fallos === fuentes.length) { console.log("No se ha podido leer ningún feed: no se cambia nada."); return; }
+  for (const [t, n] of sinPrograma) console.log(`Tienda sin añadir a TIENDAS en config.js, no se usa: ${t}, ${n} filas`);
   // Las tiendas que no vienen en estos feeds conservan sus palas (las de ejemplo, sin enlace, se van).
   // Las marcadas "manual" también, aunque su tienda venga: hay marcas que la tienda vende y no manda en el feed.
   const enFeed = new Set([...grupos.values()].flatMap(g => g.ofertas.map(o => o.tienda)));
-  const archivoPalas = path.join(RAIZ, "palas.js"), antesPalas = { window: {} }; vm.createContext(antesPalas);
-  if (grupos.size && fs.existsSync(archivoPalas)) vm.runInContext(fs.readFileSync(archivoPalas, "utf8"), antesPalas);
   const conservadas = [];
-  for (const p of antesPalas.window.PALAS || []) {
-    const ofertas = (p.ofertas || []).filter(o => o.enlace && (p.manual ? !(grupos.get(p.id) || { ofertas: [] }).ofertas.some(x => x.tienda === o.tienda) : !enFeed.has(o.tienda)));
+  for (const p of grupos.size ? antesPalas.window.PALAS || [] : []) {
+    const ofertas = (p.ofertas || []).filter(o => o.enlace && (p.manual || fallos ? !(grupos.get(p.id) || { ofertas: [] }).ofertas.some(x => x.tienda === o.tienda) : !enFeed.has(o.tienda)));
     if (!ofertas.length || EXCL.has(p.id)) continue;
     const g = grupos.get(p.id);
     if (g) g.ofertas.push(...ofertas);
@@ -220,10 +249,14 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     g.ofertas.sort((a, b) => a.precio - b.precio);
     const precio = g.ofertas[0].precio, c = clasificar(g.textos.join(" "), precio, g.modelo);
     const p = { id: g.id, marca: g.marca, modelo: g.modelo, ...c, nota: "", imagen: g.imagen, precio, antes: g.antes > precio ? g.antes : 0, ofertas: g.ofertas };
+    if (g.mano) { // los datos copiados de la ficha valen más que los deducidos del texto del feed
+      for (const k of ["forma", "peso", "cara", "nucleo", "tacto", "nivel", "juego", "balance", "nota"]) if (g.mano[k] && g.mano[k].length !== 0) p[k] = g.mano[k];
+      p.ficha = true;
+    }
     return Object.assign(p, CORR[g.id] || {}); // tus correcciones a mano mandan
   }).concat(conservadas).sort((a, b) => a.marca.localeCompare(b.marca) || a.precio - b.precio);
   const nuevos = [...otros.values()].filter(p => !EXCL.has(p.id)).map(({ max, colores, ...p }) => ({ ...p, colores: colores.size, desde: max > p.precio }));
-  if (!palas.length && !nuevos.length) throw new Error("El feed no tiene palas ni productos de deporte: revisa que sea el feed correcto. No se cambia nada.");
+  if (!palas.length && !nuevos.length) { console.log("::warning::Los feeds no traen palas ni productos de deporte de tus tiendas. No se cambia nada."); return; }
   const hoy = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
   const aviso = "/* Archivo generado automáticamente por herramientas/importar-feed.js. No lo edites a mano:\n   para corregir o quitar algo usa config.js. */\n";
   const lista = a => "[\n" + a.map(p => "  " + JSON.stringify(p)).join(",\n") + "\n];\n";
@@ -236,7 +269,7 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     // Las tiendas que no vienen en estos feeds conservan sus productos y su fecha
     const archivo = path.join(RAIZ, "productos.js"), prev = { window: {} }; vm.createContext(prev);
     if (fs.existsSync(archivo)) vm.runInContext(fs.readFileSync(archivo, "utf8"), prev);
-    const guardados = (prev.window.PRODUCTOS || []).filter(p => !tiendas.has(p.tienda) && !EXCL.has(p.id));
+    const guardados = (prev.window.PRODUCTOS || []).filter(p => (fallos ? !otros.has(p.id) : !tiendas.has(p.tienda)) && !EXCL.has(p.id));
     const todos = [...nuevos, ...guardados].sort((a, b) => b.padel - a.padel || a.nombre.localeCompare(b.nombre, "es")).slice(0, MAX_PRODUCTOS);
     const fechas = Object.fromEntries([...new Set(todos.map(p => p.tienda))].map(t => [t, tiendas.has(t) ? hoy : (prev.window.PRODUCTOS_ACTUALIZADO || {})[t] || ""]));
     fs.writeFileSync(archivo, aviso + "window.PRODUCTOS_ACTUALIZADO = " + JSON.stringify(fechas) + ";\nwindow.PRODUCTOS = " + lista(todos));
