@@ -74,7 +74,7 @@ ${paraQuien(p)}
 ${opinion(p)}${comparaPrecio(p)}
 ${otras.length ? tabla(p, otras) : ""}
 <section><h2>Palas parecidas</h2><div class="grid">${otras.map(q => BP.tarjeta(q, "")).join("")}</div></section>
-${leer([BP.codoOk(p) && "pala-padel-codo-de-tenista.html", p.precio < 100 && "palas-padel-menos-de-100-euros.html", nivel(p).includes("iniciacion") && "elegir-primera-pala-padel.html", /Metalbone/.test(p.modelo) && "adidas-metalbone-hrd-o-ctrl.html", p.marca === "Adidas" && "palas-adidas-padel-cual-elegir.html", "pala-redonda-lagrima-o-diamante.html"].filter(Boolean)).replace(/((?:<a [\s\S]*?<\/a>){3})[\s\S]*?<\/div>/, "$1</div>")}
+${leer([p.mujer && "palas-padel-mujer.html", BP.codoOk(p) && "pala-padel-codo-de-tenista.html", p.precio < 100 && "palas-padel-menos-de-100-euros.html", nivel(p).includes("iniciacion") && "elegir-primera-pala-padel.html", /Metalbone/.test(p.modelo) && "adidas-metalbone-hrd-o-ctrl.html", p.marca === "Adidas" && "palas-adidas-padel-cual-elegir.html", "pala-redonda-lagrima-o-diamante.html"].filter(Boolean)).replace(/((?:<a [\s\S]*?<\/a>){3})[\s\S]*?<\/div>/, "$1</div>")}
 </div>
 <div class="fija"><span class="price">${eur(p.precio)}</span>${BP.boton(p)}</div>`
     })]);
