@@ -10,6 +10,8 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `opiniones.js`: resumen, escrito a mano, de opiniones publicadas de algunas palas, con lo bueno, lo malo y la fuente.
 - `productos.js`: el resto de productos de pádel y deporte. También lo genera el importador.
 - `herramientas/importar-feed.js`: lee los feeds de Awin y crea `palas.js` y `productos.js`. Si un feed no trae palas, las que hay se conservan; si una tienda no viene en los feeds, sus productos se conservan.
+- `historial.json`: el precio de cada producto de pádel, apuntado cada día por el importador. No lo borres: de ahí sale el precio tachado. Las reglas están en `herramientas/historial.js`.
+- `herramientas/pagina-ofertas.js`: crea `ofertas.html` y el bloque de ofertas de la portada. Una pala puesta a mano (`"manual":true`) con `"antes"` solo sale ahí durante 10 días desde `"leido":"AAAA-MM-DD"`, el día en que se miró su precio.
 - `contenido/guias/`: un archivo por guía. Si la `fecha` es futura, sale sola ese día. Pueden enseñar palas de `palas.js` con su precio al día (las instrucciones están al principio de `crear-web.js`).
 - `herramientas/crear-web.js`: prepara la web (guías, portada y `sitemap.xml`) en `_site`. Con `--todas` incluye las guías programadas.
 - `googled9c988d03aa6d5a5.html`: demuestra a Google Search Console que la web es tuya. No lo borres.

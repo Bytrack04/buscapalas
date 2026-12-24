@@ -62,6 +62,8 @@ figure span{font-size:14px;line-height:1.35;display:block;color:#e3edfb}
 .consejos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 32px;margin:0 0 32px!important}
 .consejos h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;text-transform:none;margin-bottom:4px}.consejos p{margin:0;font-size:16px;line-height:1.5}
 .lista .precios{margin-top:14px}
+.ofertas>section:first-child{margin-top:0}.ofertas>.consejos{margin-top:44px!important}
+.consejos a{color:var(--court2);text-underline-offset:3px}
 .fija{display:none}
 @media(max-width:760px){.alto{grid-template-columns:minmax(0,1fr);gap:20px}.alto .pic{height:300px}.alto .pic img,.alto .pic svg{height:250px}.ficha h2,.lista h2{font-size:28px}.ficha dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ficha dd{font-size:16px}
 .fija{display:flex;position:sticky;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:16px;padding:10px max(4vw,16px) max(10px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}}
