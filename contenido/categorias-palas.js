@@ -6,7 +6,7 @@ module.exports = [
     filtro: p => p.nivel.includes("iniciacion"),
     intro: "Para aprender interesa una pala blanda y fácil de mover. Aquí están las de nivel iniciación, de la más barata a la más cara.",
     consejos: [["Goma blanda", "La bola sale con menos esfuerzo y el brazo sufre menos vibración."], ["Redonda o lágrima", "El punto dulce es más grande, así que los golpes descentrados también pasan la red."], ["Sin gastar de más", "Las caras de carbono y los sistemas de pesos se aprovechan con técnica. Al principio no los vas a notar."]],
-    guias: ["elegir-primera-pala-padel.html", "palas-padel-menos-de-100-euros.html"] },
+    guias: ["elegir-primera-pala-padel.html", "palas-padel-menos-de-100-euros.html", "palas-padel-mujer.html"] },
   { archivo: "nivel-intermedio", corto: "Nivel intermedio", forma: "lagrima", h1: "Palas de pádel de nivel intermedio", seo: "Palas de pádel para nivel intermedio: precios y diferencias",
     descripcion: "Palas de pádel para quien juega cada semana y quiere mejorar: forma, tacto y precio de cada modelo, y en qué se diferencian.",
     filtro: p => p.nivel.includes("intermedio"),
