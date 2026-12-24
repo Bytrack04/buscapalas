@@ -30,40 +30,73 @@ header{background:var(--court);color:#fff}
 header .wrap{padding-block:20px 32px}
 h1{font-size:clamp(34px,5vw,50px);font-weight:800}
 header p{margin:10px 0 0;max-width:38em;font-size:17px;color:#e3edfb}
-main .wrap{padding-block:28px 40px}
-h2{font-size:30px;margin-bottom:12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:12px}
-.tiles a{display:flex;flex-direction:column;justify-content:center;min-height:76px;padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-decoration:none}
-.tiles a:hover{border-color:var(--court2)}
-.tiles strong{font:700 21px/1.1 "Barlow Condensed",sans-serif}
-.tiles span{font-size:14px;color:var(--muted)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
-.note{font-size:13px;color:var(--muted);margin:0 0 32px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.chips button{font:16px Barlow,sans-serif;min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
-.chips button[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
-.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:18px}
-.tools label{font-size:14px;font-weight:600}
-input,select{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.lay{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding-block:28px 40px}
+#uso{grid-column:1/-1;margin-bottom:-8px}#uso span{min-height:44px;padding:4px 18px;font-size:16px;font-weight:600;background:var(--panel)}#uso input:checked+span{background:var(--court)}
+aside{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+summary{font:700 22px/1.05 "Barlow Condensed",sans-serif;cursor:pointer}
+details[open] summary{margin-bottom:14px}
+.f{border:0;padding:0;margin:0 0 14px}.f legend,.f>label{display:block;font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+.chips input:checked+span{background:var(--court);border-color:var(--court);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--ball);outline-offset:2px}
+input[type=search],select{width:100%;font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--court2);height:28px}
+.val{float:right;font-weight:600;white-space:nowrap}
+.check{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--court2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar h2{font-size:30px}.bar select{width:auto}.bar label{white-space:nowrap}
+.cats{display:grid;gap:2px}
+.cats a{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:36px;padding:4px 10px;border-radius:8px;text-decoration:none}
+.cats a:hover{background:color-mix(in srgb,var(--court) 12%,transparent)}
+.cats a[aria-current]{background:var(--court);color:#fff;font-weight:600}
+.cats small{opacity:.75;font-size:14px}
+.sec{margin-bottom:32px}
+.sec>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.sec h3.t{font-size:26px}.sec>div:first-child a{font-weight:600;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sec .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pic{background:#fff;border-radius:10px;height:180px;display:grid;place-items:center;position:relative;color:#4d5d72;font-size:14px}
 .pic img{max-width:100%;height:170px;object-fit:contain}
 .off{position:absolute;right:8px;top:8px;background:var(--coral);color:#fff;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px}
-.card h3{font:600 16px/1.3 Barlow,sans-serif;letter-spacing:0}
-.meta{font-size:14px;color:var(--muted)}
-.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.brand{color:var(--muted);font-size:14px;font-weight:600}
+.specs{display:flex;flex-wrap:wrap;gap:4px}.specs b{font-weight:500;font-size:13px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--court) 12%,transparent)}
+.foot{margin-top:auto;display:grid;gap:8px}
 .price{font:700 26px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .price small{font:400 13px Barlow,sans-serif;color:var(--muted)}
 .price s{font:400 15px Barlow,sans-serif;color:var(--muted)}
-.btn{font:600 16px/1 Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:var(--ball);color:var(--ballink);text-decoration:none}
-#more{width:100%;margin-top:16px;background:transparent;color:inherit;border:1px solid var(--line)}
+.btn{font:600 16px/1.1 Barlow,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 12px;border-radius:10px;border:0;cursor:pointer;background:var(--ball);color:var(--ballink);text-decoration:none}
+.btn.ghost{width:100%;background:transparent;color:inherit;border:1px solid var(--line)}
+.card .ver{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .ver:focus-visible{outline:3px solid var(--court2);outline-offset:2px;border-radius:8px}
+.card .ver:hover .t2{text-decoration:underline}
+.t2{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}.brand{display:block}
+.mas{font-size:14px;font-weight:600;text-decoration:underline;margin-top:auto}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:16px;padding:20px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,30,.6)}
+.fi{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}.fi .pic{height:260px}.fi .pic img{height:240px}
+.fi h2{font-size:30px;margin:2px 0 10px}.fi p{margin:12px 0}.fi .src{font-size:13px;color:var(--muted)}
+.fi .price{display:block;margin:12px 0}
+.fi .brand,.fi h2{padding-right:36px}
+#cerrar{position:absolute;right:8px;top:8px;z-index:1;width:44px;height:44px;border:0;background:var(--panel);color:inherit;font-size:26px;cursor:pointer;border-radius:10px}
 .empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--court2);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+.shop{background:var(--panel);border-block:1px solid var(--line)}.shop .wrap{padding-block:32px}
+.shop h2{font-size:28px;margin-bottom:12px}
+.shop p{margin:12px 0 0;font-size:14px;color:var(--muted)}
+#tiles{display:flex;flex-wrap:wrap;gap:8px}
+#tiles a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:500}
+#tiles a:hover{border-color:var(--court2)}
 [hidden]{display:none!important}
 footer{background:var(--court);color:#e3edfb;font-size:15px}
 footer .wrap{padding-block:28px;display:grid;gap:10px}
 footer a{color:#fff}
-@media(max-width:700px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}.tiles,.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.pic{height:140px}.pic img{height:130px}.card{padding:10px}.foot .btn{width:100%}}
+@media(max-width:1100px){.sec .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sec .card:nth-child(4){display:none}}
+@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr);gap:20px}aside{position:static;max-height:none}.cats{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid,.sec .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sec .card:nth-child(4){display:flex}.pic{height:140px}.pic img{height:130px}.card{padding:10px}.card .t2{font-size:19px}.fi{grid-template-columns:minmax(0,1fr);gap:12px}.fi .pic{height:200px}.fi .pic img{height:190px}.sec h3.t{font-size:24px}}
 </style>
 </head>
 <body>
@@ -77,26 +110,40 @@ footer a{color:#fff}
   <p>Todo lo que va contigo a la pista además de la pala. Elige aquí y compra directamente en la tienda.</p>
 </div></header>
 
-<main><div class="wrap">
-  <section id="tienda" hidden>
-    <h2 id="tienda-t"></h2>
-    <div class="tiles" id="tiles"></div>
-    <p class="note" id="tienda-n"></p>
-  </section>
-  <section id="catalogo" hidden>
-    <h2 id="count" aria-live="polite"></h2>
-    <div class="chips" id="tipos" role="group" aria-label="Tipo de producto"></div>
-    <div class="tools">
-      <label>Buscar<input type="search" id="q" placeholder="Ej.: camiseta, mochila…"></label>
-      <label>Para<select id="genero"><option value="">Todos</option><option value="mujer">Mujer</option><option value="hombre">Hombre</option></select></label>
-      <label>Precio<select id="precio"><option value="">Cualquiera</option><option value="15">Hasta 15 €</option><option value="25">Hasta 25 €</option><option value="50">Hasta 50 €</option></select></label>
-      <label>Ordenar<select id="orden"><option value="rec">Variado</option><option value="pa">Más baratos</option><option value="pd">Más caros</option></select></label>
-    </div>
-    <div class="grid" id="grid"></div>
-    <button class="btn" type="button" id="more" hidden></button>
-    <p class="note" id="upd" style="margin-top:14px"></p>
+<main id="catalogo" hidden><div class="wrap lay">
+  <div class="chips" id="uso" role="group" aria-label="Para qué lo quieres">
+    <label><input type="radio" name="uso" value="padel" checked><span>Pádel y tenis</span></label>
+    <label><input type="radio" name="uso" value="gym"><span>Gimnasio y running</span></label>
+  </div>
+  <aside><details id="filtros" open>
+    <summary>Categorías y filtros</summary>
+    <div class="f"><label id="cats-l">Categoría</label><div class="cats" id="cats" role="navigation" aria-labelledby="cats-l"></div></div>
+    <fieldset class="f"><legend>Para quién</legend><div class="chips" id="para">
+      <label><input type="radio" name="para" value="" checked><span>Todos</span></label>
+      <label><input type="radio" name="para" value="mujer"><span>Mujer</span></label>
+      <label><input type="radio" name="para" value="hombre"><span>Hombre</span></label>
+      <label><input type="radio" name="para" value="ninos"><span>Niños</span></label></div></fieldset>
+    <div class="f"><label for="precio">Precio máximo <span class="val" id="preciov"></span></label><input type="range" id="precio" min="10" step="5"></div>
+    <div class="f"><label for="q">Buscar</label><input type="search" id="q" placeholder="Ej.: Crazyquick, paletero…"></div>
+    <label class="check" id="oferta-l"><input type="checkbox" id="oferta"> Solo rebajados</label>
+    <button class="btn ghost" type="button" id="reset" style="margin-top:8px">Quitar filtros</button>
+  </details></aside>
+  <section>
+    <div class="bar"><h2 id="count" aria-live="polite"></h2>
+      <label id="orden-l">Ordenar por <select id="orden"><option value="rec">Recomendados</option><option value="pa">Precio: de menor a mayor</option><option value="pd">Precio: de mayor a menor</option></select></label></div>
+    <div id="res"></div>
+    <button class="btn ghost" type="button" id="more" style="margin-top:16px" hidden></button>
+    <p class="note" id="upd"></p>
   </section>
 </div></main>
+
+<dialog id="ficha" aria-labelledby="ficha-t"><button type="button" id="cerrar" aria-label="Cerrar">×</button><div id="ficha-c"></div></dialog>
+
+<section class="shop" id="tienda" hidden><div class="wrap">
+  <h2 id="tienda-t"></h2>
+  <div id="tiles"></div>
+  <p id="tienda-n"></p>
+</div></section>
 
 <footer><div class="wrap">
   <strong>Buscapalas</strong>
@@ -117,43 +164,102 @@ const plano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase
 const T = (window.CONFIG||{}).CATEGORIAS_TIENDA;
 if (T && T.categorias.length) {
   $("tienda").hidden = false;
-  $("tienda-t").textContent = "Pádel en "+T.tienda;
-  $("tienda-n").textContent = "Se abre la sección de pádel de "+T.tienda+", con sus precios al momento. Son enlaces de afiliado.";
-  $("tiles").innerHTML = T.categorias.map(c => `<a href="${esc("https://www.awin1.com/cread.php?awinmid="+T.awinmid+"&awinaffid="+T.awinaffid+"&ued="+encodeURIComponent(c.url))}" target="_blank" rel="sponsored noopener"><strong>${esc(c.nombre)}</strong><span>${esc(c.texto)}</span></a>`).join("");
+  $("tienda-t").textContent = "¿No lo encuentras? Hay más pádel en "+T.tienda;
+  $("tienda-n").textContent = "Se abre la tienda de "+T.tienda+" en esa sección. Son enlaces de afiliado.";
+  $("tiles").innerHTML = T.categorias.map(c => `<a href="${esc("https://www.awin1.com/cread.php?awinmid="+T.awinmid+"&awinaffid="+T.awinaffid+"&ued="+encodeURIComponent(c.url))}" target="_blank" rel="sponsored noopener" title="${esc(c.texto)}">${esc(c.nombre)}</a>`).join("");
 }
 
-/* Catálogo de los feeds */
-const P = window.PRODUCTOS || [], PASO = 24;
-const TIPOS = {zapatillas:"Zapatillas",paleteros:"Bolsas y mochilas",pelotas:"Pelotas",grips:"Grips y protectores",camisetas:"Camisetas y tops",pantalones:"Pantalones y mallas",faldas:"Faldas y vestidos",sudaderas:"Sudaderas y chaquetas",sujetadores:"Sujetadores deportivos",calcetines:"Calcetines",accesorios:"Accesorios",botellas:"Botellas y shakers",entrenamiento:"Para entrenar"};
-let tipo = "", ver = PASO;
-// Alterna tipos para que no salgan 100 camisetas seguidas; lo de pádel y tenis va primero
-const turno = {}, orden = new Map(P.map(p => { const k = (p.padel?"a":"b")+p.tipo; turno[k] = (turno[k]||0)+1; return [p, (p.padel?0:1e6)+turno[k]]; }));
-function lista(){
-  const q = plano($("q").value.trim()).split(/\s+/), g = $("genero").value, max = +$("precio").value || Infinity, o = $("orden").value;
-  return P.filter(p => (!tipo || (tipo==="padel" ? p.padel : p.tipo===tipo)) && (!g || !p.genero || p.genero===g) && p.precio<=max && q.every(w => plano(p.nombre+" "+p.marca+" "+TIPOS[p.tipo]).includes(w)))
-    .sort((a,b) => o==="pa" ? a.precio-b.precio : o==="pd" ? b.precio-a.precio : orden.get(a)-orden.get(b));
+/* Catálogo de los feeds. productos.js se regenera cada día: todo el orden sale de aquí, no de ese archivo. */
+const TIPOS = {zapatillas:"Zapatillas",paleteros:"Paleteros",mochilas:"Mochilas y bolsas",pelotas:"Pelotas",grips:"Grips y protectores",camisetas:"Camisetas y polos",pantalones:"Pantalones y mallas",faldas:"Faldas y vestidos",sudaderas:"Sudaderas y chaquetas",sujetadores:"Sujetadores deportivos",calcetines:"Calcetines",accesorios:"Gorras, toallas y muñequeras",botellas:"Botellas y shakers",entrenamiento:"Material para entrenar"};
+const PARA = {mujer:"Mujer",hombre:"Hombre",ninos:"Niños"};
+const PRENDA = /^(.+?) (camiseta(?: de tirantes)?|sudadera|chaqueta|polo|top|pantal[oó]n(?: corto| de ch[aá]ndal)?|leggings?|mallas?|shorts?|sujetador(?: deportivo)?)$/i;
+// "Camiseta de tenis y pádel de hombre FREELIFT" → "Camiseta Freelift": marca, público y uso ya salen aparte
+function titulo(p){
+  let t = p.nombre.replace(/\b(de )?(tenis y p[aá]del|p[aá]del)(?![a-záéíóúñ])/gi," ").replace(/ (?:de|para) (hombre|mujer|niñ[oa]s?)(?![a-záéíóúñ])/gi," ").replace(/ unisex\b/gi," ")
+    .replace(/ (?:con la marca|de) (?:MP|Myprotein)\b/gi," ").replace(/^MP (?:Hombre|Mujer)?/," ").replace(/\s+/g," ").trim();
+  if (/^MP /.test(p.nombre)) t = t.replace(PRENDA,"$2 $1");
+  t = t.replace(/[A-ZÁÉÍÓÚÑ]{4,}/g, w => w[0]+w.slice(1).toLowerCase()).replace(/ ,/g,",").trim() || p.nombre;
+  return t[0].toUpperCase()+t.slice(1);
 }
-const card = p => `<article class="card"><div class="pic">${p.antes>p.precio?`<span class="off">-${Math.round(100-p.precio/p.antes*100)} %</span>`:""}${p.imagen?`<img src="${esc(p.imagen)}" alt="" loading="lazy">`:"Sin foto"}</div>
-  <h3>${esc(p.nombre)}</h3><div class="meta">${esc(p.marca||p.tienda)}${p.colores>1?` · ${p.colores} colores`:""}</div>
-  <div class="foot"><span class="price">${p.desde?"<small>desde </small>":""}${eur(p.precio)}${p.antes>p.precio?` <s>${eur(p.antes)}</s>`:""}</span><a class="btn" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en tienda</a></div></article>`;
+const P = (window.PRODUCTOS||[]).map(p => { const n = plano(p.nombre); return {...p,
+  cat: p.tipo==="paleteros" && !/paletero|raquetero/.test(n) ? "mochilas" : p.tipo,
+  para: /\b(nin[oa]s?|kids|junior|infantil)\b/.test(n) ? "ninos" : p.genero,
+  marca: p.marca || p.tienda.replace(/ ES$/,""), titulo: titulo(p), rebaja: p.antes>p.precio ? 1-p.precio/p.antes : 0}; });
+// Recomendados: rebajados primero y luego alternando mujer, hombre y unisex, con lo de niños al final
+const cuenta = {};
+[...P].sort((a,b) => a.precio-b.precio).forEach(p => { const k = p.cat+p.para+p.padel; p.turno = (p.para==="ninos"?1e6:0)+(cuenta[k] = (cuenta[k]||0)+1); });
+const PASO = 24, MUESTRA = 4, PMAX = Math.ceil(Math.max(50,...P.map(p=>p.precio))/5)*5;
+const DEF = {uso:"padel",para:"",precio:PMAX,q:"",oferta:false,orden:"rec"};
+let S = {...DEF}, cat = "", ver = PASO;
+const enUso = p => S.uso==="padel" ? p.padel : !p.padel;
+function filtra(){
+  const q = plano(S.q.trim()).split(/\s+/);
+  // Al buscar se mira en todo el catálogo, sea de pádel o de gimnasio
+  const r = P.filter(p => (S.q.trim() || enUso(p)) && (!S.para || p.para===S.para || (!p.para && S.para!=="ninos")) && (S.precio>=PMAX || p.precio<=S.precio) && (!S.oferta || p.rebaja) && q.every(w => plano(p.nombre+" "+p.marca+" "+TIPOS[p.cat]).includes(w)));
+  return r.sort((a,b) => S.orden==="pa" ? a.precio-b.precio : S.orden==="pd" ? b.precio-a.precio : b.rebaja-a.rebaja || a.turno-b.turno || a.precio-b.precio);
+}
+const foto = p => `<span class="pic">${p.rebaja?`<span class="off">-${Math.round(p.rebaja*100)} %</span>`:""}${p.imagen?`<img src="${esc(p.imagen)}" alt="" loading="lazy">`:"Sin foto"}</span>`;
+const datos = p => [PARA[p.para], p.colores>1?p.colores+" colores":""].filter(Boolean).map(x=>`<b>${x}</b>`).join("");
+const precio = p => `<span class="price">${p.desde?"<small>desde </small>":""}${eur(p.precio)}${p.rebaja?` <s>${eur(p.antes)}</s>`:""}</span>`;
+const boton = p => `<a class="btn" href="${esc(p.enlace)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/,""))}</a>`;
+const card = p => `<article class="card"><button type="button" class="ver" data-id="${esc(p.id)}" aria-haspopup="dialog">${foto(p)}<span><span class="brand">${esc(p.marca)}</span><span class="t2">${esc(p.titulo)}</span></span><span class="specs">${datos(p)}</span><span class="mas">Ver ficha</span></button>
+  <div class="foot">${precio(p)}${boton(p)}</div></article>`;
+function abre(p){
+  $("ficha-c").innerHTML = `<div class="fi">${foto(p)}<div><span class="brand">${esc(p.marca)}</span><h2 id="ficha-t">${esc(p.titulo)}</h2>
+    <div class="specs"><b>${esc(TIPOS[p.cat])}</b>${p.padel?"<b>Pádel y tenis</b>":""}${datos(p)}</div>
+    ${p.desc?`<p>${esc(p.desc)}</p><p class="src">Descripción de ${esc(p.tienda.replace(/ ES$/,""))}. Tallas, colores y, si las hay, opiniones de compradores, en la tienda.</p>`:"<p>En la tienda tienes la descripción completa, las tallas y, si las hay, opiniones de compradores.</p>"}
+    ${precio(p)}${boton(p)}</div></div>`;
+  $("ficha").showModal(); $("ficha").scrollTop = 0;
+  history.pushState({ficha:1},""); // así el botón de atrás del móvil cierra la ficha y no la página
+}
 function pinta(){
-  const r = lista();
-  $("count").textContent = r.length===1 ? "1 producto" : r.length+" productos";
-  $("grid").innerHTML = r.slice(0,ver).map(card).join("") || '<div class="empty">Nada coincide con esos filtros. Prueba con otro tipo o más precio.</div>';
-  $("more").hidden = r.length<=ver;
+  const todo = filtra(), por = {};
+  todo.forEach(p => (por[p.cat] ??= []).push(p));
+  const cats = Object.keys(TIPOS).filter(c => por[c] || c===cat);
+  $("cats").innerHTML = [["","Todas",todo.length], ...cats.map(c => [c,TIPOS[c],(por[c]||[]).length])].map(([c,n,k]) => `<a href="#${c||"todas"}"${c===cat?' aria-current="true"':""}>${n}<small>${k}</small></a>`).join("");
+  const r = cat ? por[cat]||[] : todo;
+  $("count").textContent = (cat ? TIPOS[cat]+": " : "")+(r.length===1 ? "1 producto" : r.length+" productos");
+  $("preciov").textContent = S.precio>=PMAX ? "Sin límite" : S.precio+" €";
+  // Sin categoría elegida: un bloque por categoría, siempre en el mismo orden. Con categoría: la lista entera.
+  $("res").innerHTML = !r.length ? '<div class="empty">Nada coincide con esos filtros. Prueba con más precio o quita algún filtro.</div>'
+    : cat ? `<div class="grid">${r.slice(0,ver).map(card).join("")}</div>`
+    : cats.map(c => `<section class="sec"><div><h3 class="t">${TIPOS[c]}</h3>${por[c].length>MUESTRA?`<a href="#${c}">Ver ${por[c].length===1?"":"los "}${por[c].length}</a>`:""}</div><div class="grid">${por[c].slice(0,MUESTRA).map(card).join("")}</div></section>`).join("");
+  $("more").hidden = !cat || r.length<=ver;
   $("more").textContent = "Ver más ("+(r.length-ver)+")";
-  document.querySelectorAll("#tipos button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t===tipo));
+}
+function sync(){
+  document.querySelectorAll("[name=uso],[name=para]").forEach(i => i.checked = S[i.name]===i.value);
+  $("precio").value = S.precio; $("q").value = S.q; $("oferta").checked = S.oferta; $("orden").value = S.orden;
+}
+// La categoría va en la dirección: funciona el botón de atrás y se puede enlazar (productos.html#zapatillas)
+function ruta(subir){
+  const h = location.hash.slice(1); cat = TIPOS[h] ? h : ""; ver = PASO;
+  if (cat && !S.q.trim() && !P.some(p => p.cat===cat && enUso(p))) S.uso = S.uso==="padel" ? "gym" : "padel";
+  sync(); pinta();
+  if (subir) $("count").scrollIntoView();
 }
 if (P.length) {
   $("catalogo").hidden = false;
-  const hay = Object.keys(TIPOS).filter(t => P.some(p => p.tipo===t));
-  $("tipos").innerHTML = [["","Todo"], ...(P.some(p=>p.padel)?[["padel","Pádel y tenis"]]:[]), ...hay.map(t=>[t,TIPOS[t]])].map(([v,n]) => `<button type="button" data-t="${v}">${n}</button>`).join("");
-  $("upd").textContent = "Precios actualizados: "+Object.entries(window.PRODUCTOS_ACTUALIZADO||{}).map(([t,f])=>t+", "+f).join("; ")+". El precio final es el que marque la tienda.";
-  $("tipos").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tipo = b.dataset.t; ver = PASO; pinta(); } });
-  for (const id of ["q","genero","precio","orden"]) $(id).addEventListener("input", () => { ver = PASO; pinta(); });
+  $("precio").max = PMAX;
+  $("oferta-l").hidden = !P.some(p => p.rebaja); // los feeds no siempre traen el precio anterior
+  if (matchMedia("(max-width:860px)").matches) $("filtros").open = false;
+  $("upd").textContent = "Precios actualizados: "+Object.entries(window.PRODUCTOS_ACTUALIZADO||{}).map(([t,f])=>t.replace(/ ES$/,"")+", "+f).join("; ")+". El precio final es el que marque la tienda.";
+  document.addEventListener("input", e => {
+    const t = e.target, k = t.name || t.id; if (!(k in DEF)) return;
+    S[k] = t.type==="checkbox" ? t.checked : t.type==="range" ? +t.value : t.value; ver = PASO;
+    if (k==="uso" && cat && !P.some(p => p.cat===cat && enUso(p))) { cat = ""; history.replaceState(null,"","#todas"); }
+    pinta();
+  });
+  $("reset").addEventListener("click", () => { S = {...DEF,uso:S.uso}; sync(); pinta(); });
   $("more").addEventListener("click", () => { ver += PASO; pinta(); });
-  $("grid").addEventListener("error", e => { if (e.target.tagName==="IMG") e.target.replaceWith("Sin foto"); }, true);
-  pinta();
+  $("res").addEventListener("click", e => { const b = e.target.closest(".ver"); if (b) abre(P.find(p => p.id===b.dataset.id)); });
+  $("cerrar").addEventListener("click", () => $("ficha").close());
+  $("ficha").addEventListener("click", e => { if (e.target===$("ficha")) $("ficha").close(); });
+  $("ficha").addEventListener("close", () => { if (history.state && history.state.ficha) history.back(); });
+  addEventListener("popstate", () => { if ($("ficha").open) $("ficha").close(); });
+  document.addEventListener("error", e => { if (e.target.tagName==="IMG") e.target.replaceWith("Sin foto"); }, true);
+  addEventListener("hashchange", () => ruta(true));
+  ruta(!!TIPOS[location.hash.slice(1)]);
 }
 }
 </script>
