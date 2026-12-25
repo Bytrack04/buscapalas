@@ -29,6 +29,10 @@
      {{comparar:id-1,id-2,id-3}}     tabla comparativa
      {{hasta:20|id-1,id-2}}          palas y ropa o material (productos.js) que
                                      cuestan 20 € o menos en este momento
+     {{si:id-1,id-2}}frase{{/si}}    la frase sale solo si siguen todas a la
+                                     venta: para lo que habla de una en concreto
+     id-1/id-2                       en cualquier lista: si falta la primera, sale
+                                     la siguiente
      {{whatsapp:Texto}}              botón para mandar la guía por WhatsApp
    Los precios salen de palas.js y productos.js cada vez que se publica. Una pala que ya no
    está a la venta desaparece sola, así que no escribas precios en el texto.
@@ -73,9 +77,16 @@ const PALAS = ctx.window.PALAS.filter(p => (p.ofertas[0] || {}).enlace), FECHA_P
 const ETIQUETA = { redonda: "Redonda", lagrima: "Lágrima o híbrida", diamante: "Diamante", blando: "Blanda", medio: "Media", duro: "Dura" };
 const euros = BP.eur;
 const peso = p => BP.gramos(p).replace("–", " a ");
-function porId(ids, guia) {
-  return ids.split(",").map(id => PALAS.find(p => p.id === id.trim()) || console.warn(`AVISO ${guia}: ya no está la pala ${id.trim()}`)).filter(Boolean);
+// Los productos entran y salen cada día: "id-1/id-2" coge el primero que siga a la venta y no esté ya en la lista
+function buscar(ids, donde, guia) {
+  const lista = [];
+  for (const grupo of ids.split(",").map(g => g.trim())) {
+    const p = grupo.split("/").map(id => donde.find(p => p.id === id.trim())).find(p => p && !lista.includes(p));
+    if (p) lista.push(p); else console.warn(`AVISO ${guia}: ya no está ${grupo}`);
+  }
+  return lista;
 }
+const porId = (ids, guia) => buscar(ids, PALAS, guia);
 function elegir(q, guia) {
   if (!q.includes("=")) return porId(q, guia);
   const f = Object.fromEntries(q.split(";").map(x => x.split("=").map(y => y.trim())));
@@ -93,8 +104,7 @@ function fichas(lista) {
 const PARA = { mujer: "Mujer", hombre: "Hombre", ninos: "Niños" };
 const PRODUCTOS = EQUIPO.preparar(ctx.window.PRODUCTOS);
 function regalos(max, ids, guia) {
-  const lista = ids.split(",").map(id => id.trim()).map(id => PALAS.find(p => p.id === id) || PRODUCTOS.find(p => p.id === id) || console.warn(`AVISO ${guia}: ya no está ${id}`))
-    .filter(p => p && p.precio <= max).sort((a, b) => a.precio - b.precio);
+  const lista = buscar(ids, [...PALAS, ...PRODUCTOS].filter(p => p.precio <= max), guia).sort((a, b) => a.precio - b.precio);
   if (!lista.length) return `<p class="aviso">Ahora mismo no nos queda nada por este precio. Mira todo en <a href="../productos.html">ropa y material</a>.</p>`;
   const deProducto = p => `<li><span class="pic">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" width="200" height="200" loading="lazy">` : ""}</span><div><h3>${esc(p.titulo)}</h3><p>${[p.marca, PARA[p.para]].filter(Boolean).map(esc).join(" · ")}</p><div class="compra"><strong>${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}</strong><a class="btn go" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en tienda</a></div></div></li>`;
   return `<ul class="palas">${lista.map(p => p.ofertas ? fichaPala(p) : deProducto(p)).join("")}</ul>${notaPrecios}`;
@@ -187,6 +197,8 @@ const tarjeta = (g, h, base) => `<a href="${base}${g.archivo}"><${h}>${esc(g.tit
 
 function paginaGuia(g) {
   const cuerpo = g.cuerpo
+    .replace(/\{\{si:([^}]+)\}\}([\s\S]*?)\{\{\/si\}\}/g, (_, ids, t) => ids.split(",").every(id => [...PALAS, ...PRODUCTOS].some(p => p.id === id.trim())) ? t : "")
+    .replace(/<ul>\s*<\/ul>/g, "")
     .replace(/\{\{dibujo:(\w+)\}\}/g, (_, d) => { if (!DIBUJOS[d]) throw new Error(g.archivo + ": no existe el dibujo " + d); return DIBUJOS[d](); })
     .replace(/\{\{tienda:([\w-]+)\|([^}]+)\}\}/g, (_, c, t) => boton(c, t))
     .replace(/\{\{palas:([^}]+)\}\}/g, (_, q) => fichas(elegir(q, g.archivo)))
