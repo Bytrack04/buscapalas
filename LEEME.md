@@ -6,6 +6,7 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `productos.html`: ropa, zapatillas, paleteros, pelotas y material de deporte, por categorías, con ficha de cada producto.
 - `legal.html`: aviso legal, privacidad y cookies.
 - `config.js`: tus correcciones a mano (CORRECCIONES, EXCLUIR, CATEGORIAS_TIENDA) y TIENDAS, la lista de tiendas de Awin en las que estás aprobado: las demás se ignoran. Es el único archivo que tocas.
+- Dirección de la web: está solo en `URL_WEB`, en `config.js`. De ahí salen las direcciones para Google, el sitemap, `robots.txt`, la página 404 y los enlaces de WhatsApp. Para pasar a un dominio propio se cambia esa línea, cuando el dominio ya funcione en los ajustes de GitHub Pages.
 - `palas.js`: las palas y precios. Lo genera el importador con los feeds de Awin. Las que llevan `"manual":true` son de marcas que no vienen en ningún feed: se añaden a mano y el importador las conserva.
 - `opiniones.js`: resumen, escrito a mano, de opiniones publicadas de algunas palas, con lo bueno, lo malo y la fuente.
 - `productos.js`: el resto de productos de pádel y deporte. También lo genera el importador.
