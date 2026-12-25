@@ -31,6 +31,17 @@ window.CONFIG = {
     "lok-be-flow": { forma: "redonda", juego: "control", balance: "bajo", nivel: ["iniciacion"] },
     "lok-easy-hype": { forma: "diamante", balance: "alto", nivel: ["intermedio"] },
     "lok-easy-flow": { forma: "redonda", juego: "control", balance: "bajo", nivel: ["intermedio"] },
+    "bullpadel-hack-04-26": { forma: "diamante", balance: "alto", peso: [365, 365] },
+    "bullpadel-flow-legend": { forma: "diamante", balance: "medio", peso: [350, 350] },
+    "head-cyber-2026": { forma: "diamante" },
+    "head-extreme-motion-2026": { forma: "diamante", peso: [360, 360], nucleo: "Goma (foam)" },
+    "head-coello-pro-2026": { forma: "diamante", peso: [370, 370], cara: "Carbono", nucleo: "Goma (foam)" },
+    "head-coello-motion-2026": { forma: "diamante", peso: [360, 360], nucleo: "Goma (foam)" },
+    "head-gravity-pro-2027": { forma: "redonda", balance: "bajo", peso: [360, 360], nucleo: "Goma (foam)" },
+    "siux-electra-pro-2026": { forma: "lagrima", peso: [355, 355] },
+    "siux-electra-elite-6": { forma: "lagrima", juego: "potencia", balance: "alto", peso: [355, 355] },
+    "wilson-optix-v2-lite-white": { forma: "redonda", juego: "control", balance: "bajo", peso: [355, 355], nucleo: "Goma (foam)" },
+    "wilson-endure-v1": { forma: "redonda", balance: "bajo", peso: [365, 365], nivel: ["avanzado"], cara: "Carbono", nucleo: "Goma (foam)" },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
