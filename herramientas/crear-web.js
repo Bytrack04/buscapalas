@@ -9,7 +9,9 @@
    - equipo/: zapatillas, paleteros y ropa de pádel, con lo que haya en productos.js.
    - ofertas.html: lo que ha bajado de precio de verdad (pagina-ofertas.js).
    - El menú, el pie, los accesos y las últimas guías en la portada.
-   - sitemap.xml, para que Google encuentre todas las páginas, y 404.html.
+   - sitemap.xml y robots.txt, para que Google encuentre todas las páginas, y 404.html.
+   La dirección de la web sale solo de URL_WEB (config.js); en index.html y
+   productos.html se escribe {{URL_WEB}}.
 
    Uso: node herramientas/crear-web.js [carpeta] [--todas]
    Con --todas salen también las guías programadas (para revisarlas).
@@ -235,7 +237,7 @@ for (const f of fs.readdirSync(path.join(RAIZ, "img")).filter(f => f.endsWith(".
 function rellenar(archivo, marcas) {
   let t = leer(archivo);
   for (const [m, v] of Object.entries(marcas)) { if (!t.includes(`<!-- ${m} -->`)) throw new Error(`${archivo} ha perdido la marca <!-- ${m} -->`); t = t.replace(`<!-- ${m} -->`, () => v); }
-  escribir(archivo, t);
+  escribir(archivo, t.replaceAll("{{URL_WEB}}", URL_WEB));
 }
 rellenar("index.html", { MENU: menu("", "palas"), PIE: pie(""), ATAJOS: atajos, OFERTAS: ofertas.portada, GUIAS: guias.slice(0, 4).map(g => tarjeta(g, "h3", "guias/")).join("\n    ") });
 rellenar("productos.html", { MENU: menu("", "equipo"), PIE: pie("") });
@@ -268,4 +270,6 @@ escribir("guias/index.html", pagina({
 const ultima = guias.reduce((m, g) => g.cambio > m ? g.cambio : m, "");
 const urls = [["", ""], ["productos.html", ""], ["ofertas.html", hoy], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio]), ...palas.indexadas.map(r => [r, ""]), ...EQUIPO_PAGINAS.map(e => [`equipo/${e.archivo}.html`, ""])];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f]) => `  <url><loc>${URL_WEB}${u}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
+// Google solo lee robots.txt en la raíz de un dominio: dentro de /buscapalas/ no hace nada, con dominio propio sí
+escribir("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${URL_WEB}sitemap.xml\n`);
 console.log(`Web lista en ${SALIDA}: ${guias.length} guías, ${palas.paginas.length} páginas de palas (${palas.indexadas.length} para Google), ${EQUIPO_PAGINAS.length} de equipo y ${ofertas.total} ofertas.`);

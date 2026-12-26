@@ -17,7 +17,7 @@
      tu enlace de afiliado. Sirve para tiendas sin feed.
    ===================================================================== */
 window.CONFIG = {
-  URL_WEB: "https://bytrack04.github.io/buscapalas/",   // cámbiala aquí (y en los "canonical" de index.html y productos.html) si compras un dominio
+  URL_WEB: "https://bytrack04.github.io/buscapalas/",   // la dirección de la web: solo se escribe aquí. Con dominio propio sería "https://tudominio.com/"
   CORRECCIONES: {
     // Datos de la ficha de El Corte Inglés que el feed no trae
     "adidas-drive-blue-2027": { forma: "redonda", balance: "bajo" },
