@@ -42,6 +42,18 @@ window.CONFIG = {
     "siux-electra-elite-6": { forma: "lagrima", juego: "potencia", balance: "alto", peso: [355, 355] },
     "wilson-optix-v2-lite-white": { forma: "redonda", juego: "control", balance: "bajo", peso: [355, 355], nucleo: "Goma (foam)" },
     "wilson-endure-v1": { forma: "redonda", balance: "bajo", peso: [365, 365], nivel: ["avanzado"], cara: "Carbono", nucleo: "Goma (foam)" },
+    "starvie-drax": { forma: "lagrima", balance: "bajo", peso: [358, 358], nivel: ["intermedio"] },
+    "starvie-kyra": { forma: "redonda", juego: "control", balance: "bajo", peso: [350, 350] },
+    "starvie-phantom": { forma: "redonda", balance: "bajo", peso: [350, 350] },
+    "starvie-raptor": { forma: "lagrima", balance: "medio", peso: [358, 358] },
+    // Su ficha dice forma híbrida, que no es ninguna de las tres del buscador
+    "starvie-metheora": { balance: "medio", peso: [358, 358] },
+    "head-coello-vibe-2026": { forma: "lagrima", peso: [355, 355], nucleo: "Goma (foam)" },
+    "head-evo-extreme-2025": { forma: "lagrima", peso: [350, 350] },
+    "head-speed-pro-2025": { forma: "lagrima", peso: [370, 370] },
+    "siux-electra-stupa-pro-st4": { forma: "diamante", juego: "polivalente", balance: "medio", peso: [365, 365] },
+    "prince-mach-v2": { forma: "diamante", balance: "medio", peso: [370, 370], cara: "Carbono" },
+    "prince-falcon": { forma: "diamante", balance: "alto", peso: [370, 370], nivel: ["avanzado"] },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
