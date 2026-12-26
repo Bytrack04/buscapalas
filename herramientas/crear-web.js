@@ -204,7 +204,7 @@ function paginaGuia(g) {
     .replace(/\{\{palas:([^}]+)\}\}/g, (_, q) => fichas(elegir(q, g.archivo)))
     .replace(/\{\{comparar:([^}]+)\}\}/g, (_, q) => comparativa(porId(q, g.archivo)))
     .replace(/\{\{hasta:(\d+)\|([^}]+)\}\}/g, (_, max, ids) => regalos(+max, ids, g.archivo))
-    .replace(/\{\{whatsapp:([^}]+)\}\}/g, (_, t) => `<p><a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${g.titulo}: ${URL_WEB}guias/${g.archivo}`)}" target="_blank" rel="noopener">${esc(t)}</a></p>`)
+    .replace(/\{\{whatsapp:([^}]+)\}\}/g, (_, t) => `<p><a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${g.titulo}: ${URL_WEB}guias/${g.archivo}?ref=whatsapp`)}" target="_blank" rel="noopener">${esc(t)}</a></p>`)
     // Un enlace a una guía que todavía no ha salido se queda en texto normal
     .replace(/<a href="([\w-]+\.html)">([\s\S]*?)<\/a>/g, (todo, f, t) => publicadas.has(f) ? todo : t);
   const fuentes = g.fuentes.split(" ; ").map(s => s.split(" | ")).map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("");
@@ -220,7 +220,10 @@ function paginaGuia(g) {
 /* ---------- Escribir ---------- */
 // Cada página .html sale con sus enlaces de Awin marcados con el nombre de la página (js/medir.js)
 const esListado = f => f.startsWith("palas/") && !PALAS.some(p => f === `palas/${p.id}.html`);
-const escribir = (f, t) => { if (f.endsWith(".html")) t = MEDIR.marcarHtml(t, MEDIR.pagina(f, esListado(f))); const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
+// y, si hay CONTADOR en config.js, con el contador de visitas. La 404 sale en cualquier carpeta: necesita la dirección entera
+if (CONFIG.CONTADOR && !/^[a-z0-9-]+$/.test(CONFIG.CONTADOR)) throw new Error("config.js: CONTADOR es solo el nombre de la cuenta, sin https:// ni .goatcounter.com");
+const contador = f => CONFIG.CONTADOR ? `<script async src="${f === "404.html" ? URL_WEB : "../".repeat(f.split("/").length - 1)}js/contar.js" data-goatcounter="https://${CONFIG.CONTADOR}.goatcounter.com/count"></script>\n` : "";
+const escribir = (f, t) => { if (f.endsWith(".html")) t = MEDIR.marcarHtml(t, MEDIR.pagina(f, esListado(f))).replace(/<\/body>(?![\s\S]*<\/body>)/, () => contador(f) + "</body>"); const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.writeFileSync(d, t); };
 const tarjetaEquipo = p => `<article class="card"><div class="pic">${p.rebaja ? `<span class="tag off">-${Math.round(p.rebaja * 100)} %</span>` : ""}${p.imagen ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" width="200" height="200" loading="lazy">` : "Sin foto"}</div><div class="brand">${esc(p.marca)}</div><h3>${esc(p.titulo)}</h3><p class="datos">${[PARA[p.para], p.colores > 1 && p.colores + " colores"].filter(Boolean).join(" · ")}</p><div class="foot"><span class="price">${p.desde ? "<small>desde </small>" : ""}${euros(p.precio)}${p.rebaja ? ` <s>${euros(p.antes)}</s>` : ""}</span><a class="btn go" href="${esc(p.enlace)}" data-producto="${esc(p.id)}" target="_blank" rel="sponsored noopener" aria-label="Ver ${esc(p.nombre)} en ${esc(p.tienda)}">Ver en ${esc(p.tienda.replace(/ ES$/, ""))}</a></div></article>`;
 const PRECIOS_NOTA = '<p class="precios">El precio final es el que marque la tienda. Enlaces de afiliado.</p>';
 const palas = require("./paginas-palas.js")({ BP, PALAS, OPINIONES, FECHA: FECHA_PALAS, URL_WEB, guias, pagina });
@@ -229,7 +232,7 @@ const ofertas = require("./pagina-ofertas.js")({ BP, PALAS, FECHA: FECHA_PALAS, 
   MATERIAL: EQUIPO.preparar(ctx.window.PRODUCTOS).filter(p => /padel/.test(EQUIPO.plano(p.nombre))),
   inicio: Object.values(historial).reduce((m, h) => !m || h[0][0] < m ? h[0][0] : m, "") });
 const atajos = palas.cats.map(c => `<a href="palas/${c.archivo}.html">${BP.dibujo(c.forma, "currentColor")}<span><strong>${esc(c.corto)}</strong>${c.palas.length === 1 ? "1 pala" : c.palas.length + " palas"} desde ${euros(c.palas[0].precio)}</span></a>`).join("\n    ");
-for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "js/medir.js", "img/icono.svg"]) escribir(f, leer(f));
+for (const f of ["legal.html", "config.js", "palas.js", "opiniones.js", "productos.js", "css/base.css", "css/guias.css", "js/comun.js", "js/equipo.js", "js/medir.js", "js/contar.js", "img/icono.svg"]) escribir(f, leer(f));
 for (const f of fs.readdirSync(path.join(RAIZ, "img")).filter(f => f.endsWith(".png"))) fs.copyFileSync(path.join(RAIZ, "img", f), path.join(SALIDA, "img", f));
 // index.html y productos.html llevan marcas <!-- NOMBRE --> donde va lo que se genera
 function rellenar(archivo, marcas) {

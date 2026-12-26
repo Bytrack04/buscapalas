@@ -10,6 +10,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:32px max(5vw,16px)}
 h1{font-size:36px;line-height:1.1}h2{font-size:22px;margin-top:28px}
+button{font:inherit;min-height:44px;padding:6px 14px}
 </style>
 </head>
 <body><main>
@@ -28,7 +29,18 @@ h1{font-size:36px;line-height:1.1}h2{font-size:22px;margin-top:28px}
 <h2>Privacidad</h2>
 <p>Esta web no tiene formularios ni pide datos personales. Los filtros que eliges se guardan solo en tu navegador (almacenamiento local) para recordarlos en tu próxima visita, y no se envían a ningún servidor.</p>
 
+<h2>Contador de visitas</h2>
+<p>Para saber cuánta gente entra y qué páginas se leen usamos <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter</a>, un servicio que cuenta visitas sin cookies y guarda los datos en servidores de Alemania y Finlandia. Recibe la página visitada, la web o el enlace desde el que llegas, el navegador, el sistema, el idioma, el tamaño de pantalla y el país. Usa la dirección IP un máximo de 8 horas para no contar dos veces a la misma persona, y no la guarda. Lo hacemos por nuestro interés legítimo en saber si la web es útil, y no usamos esos datos para identificar a nadie ni para publicidad.</p>
+<p>Si prefieres que no contemos tus visitas desde este navegador, púlsalo aquí: <button type="button" id="contar"></button></p>
+
 <h2>Cookies</h2>
-<p>Esta web no instala cookies propias. Al pulsar un enlace hacia una tienda, la red de afiliación Awin y la tienda pueden usar cookies para registrar que la visita viene de aquí. Consulta sus políticas de cookies en sus webs. Si en el futuro añades analítica (por ejemplo Google Analytics), necesitarás un aviso de cookies con consentimiento.</p>
+<p>Esta web no instala cookies propias. Al pulsar un enlace hacia una tienda, la red de afiliación Awin y la tienda pueden usar cookies para registrar que la visita viene de aquí. Consulta sus políticas de cookies en sus webs.</p>
+<script>
+// js/contar.js no cuenta las visitas de un navegador que tenga guardado skipgc = "t"
+const boton = document.getElementById("contar"), fuera = () => localStorage.getItem("skipgc") === "t";
+const pintar = () => boton.textContent = fuera() ? "No contamos tus visitas. Volver a contarlas" : "No contar mis visitas";
+boton.onclick = () => { fuera() ? localStorage.removeItem("skipgc") : localStorage.setItem("skipgc", "t"); pintar(); };
+pintar();
+</script>
 </main></body>
 </html>

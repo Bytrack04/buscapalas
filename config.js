@@ -13,11 +13,14 @@
    - TIENDAS: las tiendas de Awin en las que estás aprobado, por su número,
      con el nombre con el que salen. Las que no estén aquí no se usan aunque
      vengan en el feed. Con soloPadel solo se cogen sus productos de pádel.
+   - CONTADOR: nombre de la cuenta de GoatCounter, donde se ven las visitas
+     (https://NOMBRE.goatcounter.com). Vacío, la web no cuenta visitas.
    - CATEGORIAS_TIENDA: botones que llevan a una sección de una tienda con
      tu enlace de afiliado. Sirve para tiendas sin feed.
    ===================================================================== */
 window.CONFIG = {
   URL_WEB: "https://bytrack04.github.io/buscapalas/",   // cámbiala aquí (y en los "canonical" de index.html y productos.html) si compras un dominio
+  CONTADOR: "",
   CORRECCIONES: {
     // Datos de la ficha de El Corte Inglés que el feed no trae
     "adidas-drive-blue-2027": { forma: "redonda", balance: "bajo" },
