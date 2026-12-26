@@ -18,7 +18,7 @@ module.exports = [
     filtro: p => p.nivel.includes("avanzado"),
     intro: "Palas que piden técnica y a cambio dan más precisión o más pegada. Aquí el precio sube mucho de un año a otro.",
     consejos: [["Mira la del año anterior", "Muchas gamas se repiten cada temporada. Compara la versión anterior antes de pagar la nueva."], ["Control o potencia", "Casi todas las gamas altas tienen una versión redonda, llamada Ctrl, y otra en diamante. Cambia más el juego eso que el precio."], ["El carbono", "Un número K más alto no significa mejor pala: indica cómo es el tejido de la cara."]],
-    guias: ["adidas-metalbone-hrd-o-ctrl.html", "palas-adidas-padel-cual-elegir.html"] },
+    guias: ["adidas-metalbone-hrd-o-ctrl.html", "palas-bullpadel-cual-elegir.html", "palas-adidas-padel-cual-elegir.html"] },
   { archivo: "control", corto: "De control", forma: "redonda", h1: "Palas de pádel de control", seo: "Palas de pádel de control: modelos y precios comparados",
     descripcion: "Palas de pádel de control para colocar la bola y defender mejor. Compara forma, nivel, tacto y precio de cada modelo.",
     filtro: p => p.juego === "control",

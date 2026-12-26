@@ -24,7 +24,7 @@ Web de afiliados de pádel con buscador de palas y sección de ropa, material y 
 - `img/`: icono e imagen que sale al compartir la web.
 - `.github/workflows/actualizar-palas.yml`: cada día a las 6:00 descarga los feeds y publica la web en GitHub Pages.
 
-Las URLs de los feeds de Awin se guardan en el secreto `AWIN_FEEDS` del repositorio (una por línea). Nunca las pongas en un archivo: llevan tu clave de Awin.
+Las URLs de los feeds de Awin se guardan en el secreto `AWIN_FEEDS` del repositorio (una por línea). Para añadir una tienda sin volver a pegarlas todas está el secreto `AWIN_FEEDS_2`. Nunca las pongas en un archivo: llevan tu clave de Awin.
 
 Probar en tu ordenador: `node herramientas/importar-feed.js herramientas/feed-ejemplo.csv`
 Ver la web entera: `node herramientas/crear-web.js` y abre `_site/index.html` (en `index.html` faltan el menú, el pie y los accesos, que se añaden ahí).
