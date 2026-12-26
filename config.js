@@ -5,7 +5,7 @@
    Awin y se guardan solos en palas.js cada día.
 
    Aquí solo pones:
-   - CORRECCIONES: si el importador clasifica mal una pala, la corriges
+   - CORRECCIONES: si el importador clasifica mal una pala o un producto, lo corriges
      aquí y tu corrección se mantiene en todas las actualizaciones.
      La clave es el "id" de la pala (lo ves en palas.js).
    - EXCLUIR: ids de palas o productos que no quieres mostrar (los de
@@ -54,6 +54,16 @@ window.CONFIG = {
     "siux-electra-stupa-pro-st4": { forma: "diamante", juego: "polivalente", balance: "medio", peso: [365, 365] },
     "prince-mach-v2": { forma: "diamante", balance: "medio", peso: [370, 370], cara: "Carbono" },
     "prince-falcon": { forma: "diamante", balance: "alto", peso: [370, 370], nivel: ["avanzado"] },
+    // Deporte Outlet: su feed trae los textos sin puntuación; los datos son los de sus fichas. La fibra de vidrio de las MUWO es la del marco
+    "muwo-toledo": { cara: null, desc: "Pala de forma redonda y 360 g, con núcleo EVA y el centro de gravedad en la zona de agarre. Apta para principiantes y jugadores ocasionales. Incluye funda." },
+    "muwo-salamanca": { cara: null, desc: "Pala de forma redonda y 360 g, con núcleo EVA y el centro de gravedad en la zona de agarre. Apta para principiantes y jugadores ocasionales. Incluye funda." },
+    "muwo-bilbao": { cara: null, desc: "Pala de forma redonda y 360 g, con núcleo EVA y el centro de gravedad en la zona de agarre. Apta para principiantes y jugadores ocasionales. Incluye funda." },
+    "zeus-rachhetta-logo": { modelo: "Racchetta Logo", cara: "Carbono y fibra de vidrio", desc: "Pala de carbono y fibra de vidrio con marco de carbono y núcleo EVA. Pesa 362 g e incluye correa para la muñeca." },
+    "zeus-rachhetta-thunder": { modelo: "Racchetta Thunder", desc: "Pala de fibra de vidrio por fuera, con capas de fibra y carbono por dentro, marco de carbono y núcleo EVA. Pesa unos 380 g e incluye bolsa de transporte." },
+    "deporte-outlet-adidas-adidas-adizero-cybersonic-m-clay-padel-tenis-if0437": { nombre: "Zapatillas de pádel y tenis adidas Adizero Cybersonic M Clay", marca: "adidas", genero: "hombre", desc: "Zapatillas ligeras de hombre para tierra batida y césped artificial, con exterior de piel sintética y suela de goma." },
+    "deporte-outlet-padel-padel-new-balance-796-v3-azules-mch796p3-blue": { nombre: "Zapatillas de pádel New Balance 796 V3 azules", marca: "New Balance", desc: "Zapatillas de pádel con exterior e interior textil y suela de goma." },
+    "deporte-outlet-bolso-para-palas-padel-zeus-negro-y-naranja": { nombre: "Bolso para palas de pádel Zeus negro y naranja", marca: "Zeus", desc: "Bolso de poliéster de 52 x 27 x 26 cm, con compartimento principal de doble cremallera, bolsillo lateral y correas acolchadas para los hombros." },
+    "deporte-outlet-zeus-padel-bag": { nombre: "Bolsa para palas de pádel Zeus negra y amarillo neón", marca: "Zeus", desc: "Bolsa de poliéster de 52 x 27 x 26 cm, con compartimento principal de doble cremallera, bolsillo lateral y correas acolchadas para los hombros." },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
@@ -69,7 +79,8 @@ window.CONFIG = {
     13075: { nombre: "El Corte Inglés", soloPadel: true },
     77008: { nombre: "Adidas", marca: "Adidas", soloPadel: true },
     75838: { nombre: "Bikila" },
-    10603: { nombre: "Myprotein ES" }
+    10603: { nombre: "Myprotein ES" },
+    19598: { nombre: "Deporte Outlet", soloPadel: true }
   },
   CATEGORIAS_TIENDA: {
     tienda: "El Corte Inglés",

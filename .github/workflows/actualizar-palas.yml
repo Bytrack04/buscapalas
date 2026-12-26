@@ -33,6 +33,7 @@ jobs:
       - name: Descargar feeds de Awin y generar palas.js y productos.js
         env:
           AWIN_FEEDS: ${{ secrets.AWIN_FEEDS }}
+          AWIN_FEEDS_2: ${{ secrets.AWIN_FEEDS_2 }}   # para añadir tiendas sin volver a pegar las primeras URLs
         run: node herramientas/importar-feed.js
 
       - name: Guardar los productos si han cambiado
