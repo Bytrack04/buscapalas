@@ -313,8 +313,8 @@ function anadirProducto(mapa, r, nombre, precio, tienda, soloPadel, marca) {
     // Las tiendas que no vienen en estos feeds conservan sus productos y su fecha
     const archivo = path.join(RAIZ, "productos.js"), prev = { window: {} }; vm.createContext(prev);
     if (fs.existsSync(archivo)) vm.runInContext(fs.readFileSync(archivo, "utf8"), prev);
-    const marcasOtros = marcasPorTienda([...otros.values()].map(p => [p.tienda, p.marca]));
-    const guardados = (prev.window.PRODUCTOS || []).filter(p => (fallos ? !otros.has(p.id) : !tiendas.has(p.tienda) || fueraDelFiltro(marcasOtros, p.tienda, p.marca)) && !EXCL.has(p.id));
+    const marcasOtros = marcasPorTienda(nuevos.map(p => [p.tienda, p.marca]));
+    const guardados = (prev.window.PRODUCTOS || []).filter(p => !otros.has(p.id) && (fallos || !tiendas.has(p.tienda) || fueraDelFiltro(marcasOtros, p.tienda, p.marca)) && !EXCL.has(p.id));
     const todos = [...nuevos, ...guardados].sort((a, b) => b.padel - a.padel || a.nombre.localeCompare(b.nombre, "es")).slice(0, MAX_PRODUCTOS);
     const fechas = Object.fromEntries([...new Set(todos.map(p => p.tienda))].map(t => [t, tiendas.has(t) ? hoy : (prev.window.PRODUCTOS_ACTUALIZADO || {})[t] || ""]));
     fs.writeFileSync(archivo, aviso + "window.PRODUCTOS_ACTUALIZADO = " + JSON.stringify(fechas) + ";\nwindow.PRODUCTOS = " + lista(todos));
