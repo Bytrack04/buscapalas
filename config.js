@@ -76,6 +76,19 @@ window.CONFIG = {
     "bullpadel-vertex-05-w-27": { balance: "medio", peso: [350, 360], cara: "Fibra de vidrio y carbono", nucleo: "MultiEVA" },
     "bullpadel-flow-27": { peso: [350, 360] },
     "bullpadel-elite-02-27": { peso: [350, 360] },
+    // Leídos en El Corte Inglés
+    "lok-carb-on-hype": { forma: "diamante", juego: "potencia", balance: "alto", peso: [375, 375], nivel: ["avanzado"] },
+    "lok-carb-on-flow": { forma: "redonda", juego: "control", balance: "bajo", peso: [375, 375], nivel: ["avanzado"] },
+    "lok-maxx-hype": { forma: "diamante", juego: "potencia", balance: "alto", peso: [375, 375], nivel: ["avanzado"] },
+    "lok-maxx-flow": { forma: "redonda", juego: "control", balance: "bajo", peso: [375, 375], nivel: ["avanzado"] },
+    "prince-premier-v2": { forma: "redonda", balance: "alto", peso: [375, 375], nivel: ["avanzado"], cara: "Carbono" },
+    "prince-phantom-v2": { forma: "redonda", juego: "control", balance: "bajo", peso: [370, 370], nivel: ["avanzado"], cara: "Carbono" },
+    "prince-tour-di-legend": { forma: "diamante", balance: "bajo", peso: [365, 365], cara: "Carbono", nucleo: "EVA" },
+    "prince-quartz-v2": { forma: "redonda", balance: "bajo", peso: [350, 350], cara: "Carbono", nucleo: "EVA" },
+    "k-swiss-express-light": { forma: "diamante", balance: "bajo" },
+    "k-swiss-ultrashot-18k": { forma: "diamante", juego: "potencia", balance: "alto", peso: [365, 365] },
+    "k-swiss-supreme-12k": { forma: "diamante", balance: "medio", peso: [365, 365] },
+    "izas-sapphire": { forma: "lagrima", balance: "alto", peso: [375, 375] },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
