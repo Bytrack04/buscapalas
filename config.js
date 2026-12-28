@@ -89,6 +89,32 @@ window.CONFIG = {
     "k-swiss-ultrashot-18k": { forma: "diamante", juego: "potencia", balance: "alto", peso: [365, 365] },
     "k-swiss-supreme-12k": { forma: "diamante", balance: "medio", peso: [365, 365] },
     "izas-sapphire": { forma: "lagrima", balance: "alto", peso: [375, 375] },
+    // Leídos en El Corte Inglés
+    "bullpadel-vertex-05-tour-final-2025": { forma: "diamante", juego: "potencia", balance: "alto", peso: [375, 375], cara: "Carbono 12K" },
+    "bullpadel-hack-04-tour-final-2025": { balance: "alto", peso: [375, 375], cara: "Carbono 18K" },
+    "head-graphene-360-alpha-plus": { forma: "lagrima", juego: "control", balance: "bajo", peso: [370, 370], cara: "Fibra de vidrio", nucleo: "Goma (foam)", nivel: ["avanzado"] },
+    "puma-solar-blink-crt": { forma: "redonda", juego: "control", balance: "bajo", peso: [365, 365], cara: "Carbono 3K", nivel: ["avanzado"] },
+    // padelreference.com
+    "bullpadel-vertex-05-geo": { forma: "diamante", juego: "potencia", balance: "alto", peso: [365, 380], nucleo: "MultiEVA" },
+    "adidas-metalbone-3-3": { forma: "diamante", juego: "potencia", balance: "alto", peso: [345, 360] },
+    // allforpadel.com, el fabricante de las palas adidas
+    "adidas-adipower-carbon-ctrl-3-4": { forma: "redonda", balance: "medio", peso: [360, 375], cara: "Carbono 3K" },
+    // padelful.com
+    "adidas-adipower-carbon-light-3-4": { forma: "redonda", juego: "control", balance: "bajo", peso: [345, 360], cara: "Carbono 3K", nucleo: "EVA soft" },
+    // Palas del Mundial: allforpadel.com, país por país
+    "adidas-copa-del-mundo-2026-argentina": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-colombia": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-estados-unidos": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-inglaterra": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-alemania": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-paises-bajos": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-italia": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-espana": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-mexico": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-francia": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-copa-del-mundo-2026-belgica": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    // decathlon.es
+    "adidas-copa-del-mundo-2026-multination": { forma: "redonda", juego: "control", balance: "medio", peso: [365, 365], cara: "Fibra de vidrio", nucleo: "EVA soft" },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
