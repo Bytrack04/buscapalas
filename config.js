@@ -23,7 +23,7 @@ window.CONFIG = {
     "adidas-drive-blue-2027": { forma: "redonda", balance: "bajo" },
     "adidas-drive-light-2027": { forma: "redonda", balance: "bajo" },
     "adidas-cross-it-light-2027": { forma: "redonda", juego: "control", balance: "bajo" },
-    "adidas-cross-it-carbon-maxi-arce": { modelo: "Cross It Carbon Maxi Arce" },
+    "adidas-cross-it-carbon-maxi-arce": { modelo: "Cross It Carbon Maxi Arce", forma: "diamante", balance: "alto", peso: [360, 375], cara: "Carbono 6K", nucleo: "EVA soft" }, // allforpadel.com
     "head-revolt-2025": { forma: "lagrima", juego: "polivalente", balance: "medio", nivel: ["iniciacion"] },
     "head-cyber-2025": { forma: "diamante", balance: "alto", nivel: ["intermedio"], cara: "Fibra de vidrio" },
     "lok-be-hype": { forma: "diamante", balance: "alto", nivel: ["iniciacion"] },
@@ -91,7 +91,7 @@ window.CONFIG = {
     "izas-sapphire": { forma: "lagrima", balance: "alto", peso: [375, 375] },
     // Leídos en El Corte Inglés
     "bullpadel-vertex-05-tour-final-2025": { forma: "diamante", juego: "potencia", balance: "alto", peso: [375, 375], cara: "Carbono 12K" },
-    "bullpadel-hack-04-tour-final-2025": { balance: "alto", peso: [375, 375], cara: "Carbono 18K" },
+    "bullpadel-hack-04-tour-final-2025": { balance: "alto", peso: [375, 375], cara: "Carbono 18K", forma: "diamante", nucleo: "MultiEVA" }, // la forma y el núcleo, de padelreference.com
     "head-graphene-360-alpha-plus": { forma: "lagrima", juego: "control", balance: "bajo", peso: [370, 370], cara: "Fibra de vidrio", nucleo: "Goma (foam)", nivel: ["avanzado"] },
     "puma-solar-blink-crt": { forma: "redonda", juego: "control", balance: "bajo", peso: [365, 365], cara: "Carbono 3K", nivel: ["avanzado"] },
     // padelreference.com
@@ -115,6 +115,30 @@ window.CONFIG = {
     "adidas-copa-del-mundo-2026-belgica": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
     // decathlon.es
     "adidas-copa-del-mundo-2026-multination": { forma: "redonda", juego: "control", balance: "medio", peso: [365, 365], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    // allforpadel.com
+    "adidas-arrow-hit-pro-edt-2026-ari-sanchez": { forma: "diamante", balance: "medio", peso: [360, 375], nucleo: "EVA soft" },
+    "adidas-arrow-hit-carbon-ctrl": { forma: "redonda", balance: "medio", peso: [360, 375], nucleo: "EVA soft" },
+    "adidas-cross-it-3-3": { forma: "diamante", peso: [360, 375] },
+    "adidas-cross-it-ctrl-3-3": { forma: "redonda", balance: "medio", peso: [360, 375] },
+    // padelful.com
+    "adidas-cross-it-3-4": { forma: "diamante", balance: "alto", peso: [360, 375], cara: "Carbono 15K", nucleo: "EVA", tacto: "duro" },
+    "adidas-cross-it-ctrl-3-4": { forma: "redonda", balance: "medio", peso: [360, 375], cara: "Carbono 15K", nucleo: "EVA", tacto: "duro" },
+    "adidas-cross-it-carbon-ctrl-3-4": { forma: "redonda", peso: [360, 375], tacto: "medio" },
+    "adidas-adipower-light-3-2": { forma: "redonda", juego: "control", peso: [345, 360], cara: "Carbono 24K", nucleo: "EVA soft" },
+    "bullpadel-xplo-cmf-26": { forma: "diamante", balance: "alto", peso: [360, 370], cara: "Fibra de vidrio y carbono", nucleo: "MultiEVA" },
+    "bullpadel-xplo-cmf-27": { forma: "diamante", juego: "potencia", balance: "medio", peso: [360, 370], tacto: "medio", cara: "Fibra de vidrio y carbono", nucleo: "MultiEVA" },
+    // tiendapadelpoint.com
+    "adidas-metalbone-3-2": { forma: "diamante", juego: "potencia", balance: "medio", peso: [345, 360] },
+    // padelmarket.com
+    "adidas-metalbone-hrd-3-2-ale-galan": { forma: "diamante", balance: "alto", peso: [345, 365], nucleo: "EVA" },
+    // racketstore.com
+    "adidas-adipower-multiweight-3-2": { forma: "diamante", balance: "alto", peso: [345, 360], cara: "Carbono 15K", nucleo: "EVA" },
+    // padelmania.com
+    "adidas-rx-lime-3-4": { forma: "redonda", juego: "control", balance: "bajo", peso: [360, 375], cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    // bullpadel.com
+    "bullpadel-pearl-25": { forma: "diamante", juego: "potencia", balance: "alto", peso: [355, 365], cara: "Fibra de vidrio y carbono", nucleo: "MultiEVA", nivel: ["avanzado"] },
+    // padelreference.com
+    "bullpadel-wonder-27": { forma: "lagrima", juego: "polivalente", balance: "medio", peso: [350, 365], tacto: "medio" },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
