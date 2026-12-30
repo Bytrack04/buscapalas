@@ -139,6 +139,22 @@ window.CONFIG = {
     "bullpadel-pearl-25": { forma: "diamante", juego: "potencia", balance: "alto", peso: [355, 365], cara: "Fibra de vidrio y carbono", nucleo: "MultiEVA", nivel: ["avanzado"] },
     // padelreference.com
     "bullpadel-wonder-27": { forma: "lagrima", juego: "polivalente", balance: "medio", peso: [350, 365], tacto: "medio" },
+    // munichsports.com, la web de la marca
+    "munich-fusion-x": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Carbono 12K", nucleo: "EVA" },
+    "munich-velocity-x": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Carbono 18K", nucleo: "EVA" },
+    "munich-flex": { forma: "redonda", juego: "control", balance: "medio", peso: [360, 375], cara: "Carbono", nucleo: "EVA" },
+    "munich-spectra-x": { forma: "diamante", juego: "potencia", balance: "medio", peso: [360, 375], cara: "Carbono 6K", nucleo: "EVA" },
+    // padelreference.com
+    "bullpadel-neuron-02-cmf27": { forma: "diamante", balance: "alto", peso: [360, 370], tacto: "medio", cara: "Fibra de vidrio y carbono", nucleo: "MultiEVA" },
+    "bullpadel-neuron-02-edg27": { forma: "diamante", balance: "alto", peso: [365, 375], tacto: "duro", cara: "Carbono 3K", nucleo: "EVA" },
+    "bullpadel-vertex-05-geo27": { forma: "diamante", balance: "alto", peso: [365, 375], cara: "Carbono 3K", nucleo: "MultiEVA" },
+    // padelful.com
+    "bullpadel-xplo-27": { forma: "diamante", balance: "alto", peso: [365, 375], cara: "Carbono 3K", nucleo: "MultiEVA" },
+    "adidas-metalbone-09": { forma: "diamante", balance: "alto", peso: [360, 375], tacto: "medio", nucleo: "EVA soft" },
+    // padelmarket.com
+    "puma-nova-smash": { forma: "redonda", juego: "control", balance: "bajo", peso: [360, 370] },
+    "puma-nova-elite-ctr": { forma: "redonda", balance: "medio", peso: [350, 370], nucleo: "EVA" },
+    "bullpadel-neuron-02-edge-tour-final-2025": { balance: "alto", peso: [365, 375], tacto: "medio", cara: "Carbono 3K", nucleo: "MultiEVA" },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
