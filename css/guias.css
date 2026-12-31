@@ -66,6 +66,7 @@ figure span{font-size:14px;line-height:1.35;display:block;color:#e3edfb}
 .consejos h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;text-transform:none;margin-bottom:4px}.consejos p{margin:0;font-size:16px;line-height:1.5}
 .lista .precios{margin-top:14px}
 .lista>section[id]{scroll-margin-top:16px}.lista .estrecha{max-width:760px}.lista .duda{margin:18px 0 0}.lista .duda a,.lista .estrecha a{color:var(--court2);text-underline-offset:3px}
+.ficha dd a{color:inherit;text-underline-offset:3px}
 .ofertas>section:first-child{margin-top:0}.ofertas>.consejos{margin-top:44px!important}
 .consejos a{color:var(--court2);text-underline-offset:3px}
 .fija{display:none}

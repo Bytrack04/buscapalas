@@ -285,7 +285,7 @@ escribir("guias/index.html", pagina({
   cuerpo: `<div class="wrap"><div class="guias">${guias.map(g => tarjeta(g, "h2", "")).join("\n")}</div></div>`
 }));
 const ultima = guias.reduce((m, g) => g.cambio > m ? g.cambio : m, "");
-const urls = [["", ""], ["productos.html", ""], ["ofertas.html", hoy], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio]), ...palas.indexadas.map(r => [r, ""]), ...EQUIPO_PAGINAS.map(e => [`equipo/${e.archivo}.html`, hoy])];
+const urls = [["", ""], ["productos.html", ""], ["ofertas.html", hoy], ["guias/", ultima], ...guias.map(g => ["guias/" + g.archivo, g.cambio]), ...palas.indexadas.map(r => [r, palas.cats.some(c => c.apartados && r === `palas/${c.archivo}.html`) ? hoy : ""]), ...EQUIPO_PAGINAS.map(e => [`equipo/${e.archivo}.html`, hoy])];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, f]) => `  <url><loc>${URL_WEB}${u}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 // Google solo lee robots.txt en la raíz de un dominio: dentro de /buscapalas/ no hace nada, con dominio propio sí
 escribir("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${URL_WEB}sitemap.xml\n`);

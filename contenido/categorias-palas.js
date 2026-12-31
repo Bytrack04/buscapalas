@@ -43,10 +43,10 @@ module.exports = [
     intro: "El término medio: algo más de pegada que la redonda sin perder demasiado control. Algunas marcas la llaman híbrida o allround.",
     consejos: [["Para quién", "Quien juega en los dos lados o todavía no sabe si es más de control o de ataque."], ["Mira el balance", "Dos lágrimas pueden jugar muy distinto si una lleva el peso más arriba."], ["Hay para todos los niveles", "Desde palas para empezar hasta modelos avanzados."]],
     guias: ["pala-redonda-lagrima-o-diamante.html"] },
-  { archivo: "diamante", corto: "Diamante", forma: "diamante", h1: "Palas de pádel de diamante", seo: "Palas de pádel de diamante: modelos, nivel y precio",
-    descripcion: "Palas de pádel con forma de diamante, con precio, nivel y tacto. Para quién van bien y cuáles exigen menos.",
+  { archivo: "diamante", corto: "Diamante", forma: "diamante", h1: "Palas de pádel diamante", seo: "Palas de pádel diamante: precios por nivel y marca",
+    descripcion: "Compara palas de pádel diamante por nivel, tacto, marca y precio. La más barata de cada tipo, cuáles exigen menos y para quién son.",
     filtro: p => p.forma === "diamante",
-    intro: "La forma con más pegada: el peso va hacia la punta y el punto dulce queda arriba.",
-    consejos: [["Para quién", "Quien ya remata con técnica y juega cerca de la red."], ["No para empezar", "Perdona poco los golpes descentrados y es más lenta de mover en defensa."], ["Elige el tacto", "Con goma blanda es más llevadera para el brazo que con goma dura."]],
+    intro: "La forma con más pegada, ordenada por nivel y de más barata a más cara.",
+    apartados: require("./palas-diamante.js"),
     guias: ["pala-redonda-lagrima-o-diamante.html", "adidas-metalbone-hrd-o-ctrl.html"] }
 ];

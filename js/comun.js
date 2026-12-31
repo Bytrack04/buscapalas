@@ -17,7 +17,7 @@ window.BP = (() => {
   const eur = n => n.toLocaleString("es-ES", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + "\u00a0€";
   const nombre = p => p.marca + " " + p.modelo;
   const gramos = p => p.peso ? (p.peso[0] === p.peso[1] ? p.peso[0] : p.peso[0] + "–" + p.peso[1]) + " g" : "";
-  const codoOk = p => p.tacto === "blando" || (p.tacto === "medio" && !!p.peso && p.peso[1] <= 370 && p.forma !== "diamante");
+  const codoOk = p => p.forma !== "diamante" && (p.tacto === "blando" || (p.tacto === "medio" && !!p.peso && p.peso[1] <= 370));
   const oferta = p => (p.ofertas || [])[0] || {};
   const nivel = p => p.nivel || [];
 
@@ -59,7 +59,7 @@ window.BP = (() => {
   const FORMA_DE = { control: "redonda", polivalente: "lagrima", potencia: "diamante" };
   // r = {nivel, juego, codo, tope}. Nivel y codo (blanda y sin forma de diamante) no se aflojan nunca; si nada baja del tope, se dice y sale lo más barato.
   function recomendar(palas, r, opiniones = {}) {
-    const valen = sinRepetir(palas.filter(p => oferta(p).enlace && nivel(p).includes(r.nivel) && (!r.codo || (codoOk(p) && p.forma !== "diamante"))).sort((a, b) => a.precio - b.precio), true);
+    const valen = sinRepetir(palas.filter(p => oferta(p).enlace && nivel(p).includes(r.nivel) && (!r.codo || codoOk(p))).sort((a, b) => a.precio - b.precio), true);
     let lista = valen.filter(p => !r.tope || p.precio <= r.tope);
     const pasado = !lista.length && valen.length > 0;
     if (pasado) lista = valen.slice(0, 1);

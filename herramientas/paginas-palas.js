@@ -48,7 +48,7 @@ module.exports = ({ BP, PALAS, OPINIONES, FECHA, URL_WEB, guias, pagina }) => {
   }
   for (const p of PALAS) {
     const familia = PALAS.filter(q => BP.familia(q) === BP.familia(p)).sort((a, b) => a.id < b.id ? -1 : 1), primera = familia[0];
-    const otras = BP.parecidas(PALAS, p), cat = cats.find(c => c.palas.includes(p));
+    const otras = BP.parecidas(PALAS, p), cat = cats.find(c => c.palas.includes(p)), porForma = cats.find(c => c.archivo === p.forma || c.archivo === p.forma + "s");
     const datos = [["Forma", lab(p.forma)], ["Nivel", nivel(p).map(lab).join(" / ")], ["Juego", lab(p.juego)], ["Tacto", lab(p.tacto)], ["Balance", lab(p.balance)], ["Peso", BP.gramos(p)], ["Cara", p.cara], ["Núcleo", p.nucleo]].filter(d => d[1]);
     const ruta = `palas/${p.id}.html`, completa = !!(p.forma || OPINIONES[p.id]), tienda = BP.oferta(p).tienda;
     const rasgos = [p.forma && "forma " + min(lab(p.forma)), p.tacto && "tacto " + min(lab(p.tacto)), nivel(p).length && "nivel " + min(lab(nivel(p)[0]))].filter(Boolean);
@@ -65,7 +65,7 @@ module.exports = ({ BP, PALAS, OPINIONES, FECHA, URL_WEB, guias, pagina }) => {
 <p class="miga"><a href="../index.html#buscador">Palas de pádel</a>${cat ? ` › <a href="${cat.archivo}.html">${esc(cat.corto)}</a>` : ""}</p>
 <div class="alto"><div class="pic">${BP.etiquetas(p)}${BP.foto(p, true)}</div>
 <div><h1><span class="brand">${esc(p.marca)} </span>${esc(p.modelo)}</h1>
-<dl>${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+<dl>${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${k === "Forma" && porForma ? `<a href="${porForma.archivo}.html">${esc(v)}</a>` : esc(v)}</dd></div>`).join("")}</dl>
 <div class="compra">${BP.precio(p)}${p.ofertas.map(o => BP.boton(p, o, p.ofertas.length > 1 ? `Ver en ${esc(o.tienda)} · ${eur(o.precio)}` : "")).join("")}</div>
 ${familia.length > 1 ? `<p class="colores">También en: ${familia.filter(q => q !== p).map(q => `<a href="${esc(q.id)}.html">${esc(q.modelo)}</a>`).join(", ")}</p>` : ""}
 </div></div>
@@ -81,6 +81,21 @@ ${leer([p.mujer && "palas-padel-mujer.html", BP.codoOk(p) && "pala-padel-codo-de
   }
 
   /* ---------- Listados ---------- */
+  // Listado repartido en apartados, con la más barata de cada tipo y una tabla por marca
+  function conApartados({ palas, apartados: { GRUPOS, NECESIDADES, CONSEJOS }, guias: [g] }) {
+    const enlace = p => `<a href="${esc(p.id)}.html">${esc(nombre(p))}</a>`;
+    const grupos = GRUPOS.map(g => ({ ...g, palas: palas.filter(g.filtro) })).filter(g => g.palas.length);
+    const baratas = NECESIDADES.map(([t, f]) => [t, palas.find(f)]).filter(([, p]) => p);
+    const marcas = Object.entries(palas.reduce((m, p) => { (m[p.marca] = m[p.marca] || []).push(p); return m; }, {})).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "es"));
+    return `<nav class="atajos" aria-label="Apartados">${grupos.map(g => `<a href="#${g.id}">${esc(g.corto)} (${g.palas.length})</a>`).join("")}</nav>
+${guia(g) ? `<p class="duda">¿Dudas con la forma? Lee <a href="../guias/${g}">${esc(min(guia(g).titulo))}</a>.</p>` : ""}
+<section><h2>La más barata según lo que buscas</h2><table class="estrecha"><thead><tr><th>Buscas</th><th>La más barata</th><th>Precio</th></tr></thead><tbody>${baratas.map(([t, p]) => `<tr><td>${esc(t)}</td><td>${enlace(p)}</td><td><strong>${eur(p.precio)}</strong></td></tr>`).join("")}</tbody></table>
+<p class="precios">Entre las palas de las que tenemos ese dato. Precios del ${esc(FECHA)}.</p></section>
+<section class="consejos">${CONSEJOS.map(([t, x]) => `<div><h2>${esc(t)}</h2><p>${esc(x)}</p></div>`).join("")}</section>
+${grupos.map(g => `<section id="${g.id}"><h2>${esc(g.h2)}</h2><p>${esc(g.intro)}</p><div class="grid">${BP.sinRepetir(g.palas).map(p => BP.tarjeta(p, "")).join("\n")}</div></section>`).join("\n")}
+${nota}
+<section><h2>Por marca</h2><table class="estrecha"><thead><tr><th>Marca</th><th>Palas</th><th>La más barata</th><th>Precio</th></tr></thead><tbody>${marcas.map(([m, l]) => `<tr><td>${esc(m)}</td><td>${l.length}</td><td><a href="${esc(l[0].id)}.html">${esc(l[0].modelo)}</a></td><td>${eur(l[0].precio)}</td></tr>`).join("")}</tbody></table></section>`;
+  }
   for (const c of cats) {
     const ruta = `palas/${c.archivo}.html`, orden = BP.sinRepetir(c.palas), [lo, hi] = [c.palas[0].precio, c.palas[c.palas.length - 1].precio];
     indexadas.push(ruta);
@@ -89,9 +104,9 @@ ${leer([p.mujer && "palas-padel-mujer.html", BP.codoOk(p) && "pala-padel-codo-de
       datos: { "@context": "https://schema.org", ...migas(c.h1, "") },
       cabecera: `<p class="miga"><a href="../index.html#buscador">Palas de pádel</a> ›</p><h1>${esc(c.h1)}</h1><p>${esc(c.intro)}</p><p>${c.palas.length === 1 ? "1 pala" : c.palas.length + " palas"}, ${lo === hi ? eur(lo) : `de ${eur(lo)} a ${eur(hi)}`}.</p>`,
       cuerpo: `<div class="wrap lista">
-<section class="consejos">${c.consejos.map(([t, x]) => `<div><h2>${esc(t)}</h2><p>${esc(x)}</p></div>`).join("")}</section>
+${c.apartados ? conApartados(c) : `<section class="consejos">${c.consejos.map(([t, x]) => `<div><h2>${esc(t)}</h2><p>${esc(x)}</p></div>`).join("")}</section>
 <div class="grid">${orden.map(p => BP.tarjeta(p, "", "", "h3")).join("\n")}</div>
-${nota}
+${nota}`}
 <section><h2>Afina la búsqueda</h2><div class="atajos">${cats.filter(o => o !== c).map(o => `<a href="${o.archivo}.html">${esc(o.corto)}</a>`).join("")}<a href="../index.html#buscador">Todos los filtros</a></div></section>
 ${leer(c.guias)}
 </div>`
