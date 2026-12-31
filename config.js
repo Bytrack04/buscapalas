@@ -44,8 +44,8 @@ window.CONFIG = {
     "starvie-kyra": { forma: "redonda", juego: "control", balance: "bajo", peso: [350, 350] },
     "starvie-phantom": { forma: "redonda", balance: "bajo", peso: [350, 350] },
     "starvie-raptor": { forma: "lagrima", balance: "medio", peso: [358, 358] },
-    // Su ficha dice forma híbrida, que no es ninguna de las tres del buscador
-    "starvie-metheora": { balance: "medio", peso: [358, 358] },
+    // Su ficha dice forma híbrida; la lágrima sale de padelproshop.com (Metheora+ 2027, misma cara y goma)
+    "starvie-metheora": { forma: "lagrima", balance: "medio", peso: [358, 358] },
     "head-coello-vibe-2026": { forma: "lagrima", peso: [355, 355], nucleo: "Goma (foam)" },
     "head-evo-extreme-2025": { forma: "lagrima", peso: [350, 350] },
     "head-speed-pro-2025": { forma: "lagrima", peso: [370, 370] },
@@ -155,6 +155,24 @@ window.CONFIG = {
     "puma-nova-smash": { forma: "redonda", juego: "control", balance: "bajo", peso: [360, 370] },
     "puma-nova-elite-ctr": { forma: "redonda", balance: "medio", peso: [350, 370], nucleo: "EVA" },
     "bullpadel-neuron-02-edge-tour-final-2025": { balance: "alto", peso: [365, 375], tacto: "medio", cara: "Carbono 3K", nucleo: "MultiEVA" },
+    // padelful.com
+    "adidas-cross-it-team-light-3-4": { forma: "redonda", juego: "control", balance: "bajo", peso: [345, 360], tacto: "medio", cara: "Fibra de vidrio", nucleo: "EVA soft" },
+    "adidas-metalbone-team-light-3-4": { forma: "redonda", juego: "control", balance: "bajo", peso: [345, 360], tacto: "medio" },
+    "adidas-metalbone-reserve-2026": { forma: "diamante", juego: "potencia", balance: "alto", peso: [360, 375], nucleo: "EVA soft" },
+    "adidas-rx-series-red-3-3": { forma: "lagrima", peso: [360, 375], tacto: "medio", cara: "Fibra de vidrio" },
+    "adidas-adipower-ctrl-multiweight-3-4": { forma: "redonda", peso: [355, 365], tacto: "duro", cara: "Carbono 18K", nucleo: "EVA" },
+    // padelmarket.com
+    "puma-nova-court": { peso: [360, 370], cara: "Fibra de vidrio", nucleo: "EVA" },
+    "puma-nova-pro-hyb": { peso: [360, 370], cara: "Carbono 3K", nucleo: "EVA" },
+    "puma-nova-pro-ctr": { peso: [360, 370], nucleo: "EVA soft" },
+    "puma-nova-elite-hyb": { peso: [350, 370], nucleo: "EVA" },
+    "puma-nova-elite-pwr": { peso: [350, 370], cara: "Carbono 12K", nucleo: "EVA" },
+    // padelreview.es
+    "siux-obsidian-pro-2027-silver": { juego: "control", balance: "bajo", cara: "Carbono 16K", nucleo: "EVA soft" },
+    "siux-valkiria-pro-2027": { peso: [340, 360], cara: "Carbono 12K" },
+    "siux-pegasus-pro-2027-silver": { cara: "Carbono 12K" },
+    "siux-fenix-pro-2027-purple": { tacto: "duro", nucleo: "EVA" },
+    "siux-fenix-pro-2027-black": { tacto: "duro", nucleo: "EVA" },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
