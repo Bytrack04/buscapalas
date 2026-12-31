@@ -9,7 +9,7 @@ window.EQUIPO = (() => {
     let t = p.nombre.replace(/\b(de )?(tenis y p[aá]del|p[aá]del)(?![a-záéíóúñ])/gi," ").replace(/ (?:de|para) (hombre|mujer|niñ[oa]s?)(?![a-záéíóúñ])/gi," ").replace(/ unisex\b/gi," ")
       .replace(/ (?:con la marca|de) (?:MP|Myprotein)\b/gi," ").replace(/^MP (?:Hombre|Mujer)?/," ").replace(/\s+/g," ").trim();
     if (/^MP /.test(p.nombre)) t = t.replace(PRENDA,"$2 $1");
-    t = t.replace(/[A-ZÁÉÍÓÚÑ]{4,}/g, w => w[0]+w.slice(1).toLowerCase()).replace(/ ,/g,",").trim() || p.nombre;
+    t = t.replace(/[A-ZÁÉÍÓÚÑ]{4,}/g, w => w[0]+w.slice(1).toLowerCase()).replace(/ ,/g,",").replace(/([a-z])- /g,"$1 ").trim() || p.nombre;
     return t[0].toUpperCase()+t.slice(1);
   }
   const preparar = lista => lista.map(p => { const n = plano(p.nombre); return {...p,
