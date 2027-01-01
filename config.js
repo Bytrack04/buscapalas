@@ -173,6 +173,24 @@ window.CONFIG = {
     "siux-pegasus-pro-2027-silver": { cara: "Carbono 12K" },
     "siux-fenix-pro-2027-purple": { tacto: "duro", nucleo: "EVA" },
     "siux-fenix-pro-2027-black": { tacto: "duro", nucleo: "EVA" },
+    // Ficha de la tienda
+    "lok-be-hype-gen-3": { peso: [365, 365] },
+    "lok-be-flow-gen-3-green": { peso: [365, 365] },
+    "lok-be-flow-gen-3-pink": { peso: [365, 365], nivel: ["iniciacion"] },
+    "lok-easy-hype-gen-3": { peso: [365, 365] },
+    "lok-easy-flow-gen-3": { peso: [365, 365] },
+    // padelproshop.com
+    "wilson-defy-ls-v2": { peso: [345, 365], nucleo: "Goma (foam)" },
+    "head-extreme-pro-2025": { peso: [370, 370] },
+    // padelful.com
+    "head-coello-motion-2025": { peso: [360, 360] },
+    "head-gravity-pro-2024": { peso: [365, 365], cara: "Fibra de vidrio y carbono" },
+    "starvie-triton-power": { peso: [350, 366] },
+    "starvie-triton-balance": { balance: "medio", peso: [360, 370], tacto: "duro", cara: "Carbono 18K", nucleo: "EVA" },
+    "starvie-astrum": { peso: [350, 370], tacto: "duro" },
+    "starvie-black-titan": { balance: "alto", tacto: "duro", peso: [350, 370], nucleo: "EVA" },
+    "starvie-eternal-by-sanyo": { peso: [350, 370], tacto: "medio" },
+    "starvie-shade": { peso: [350, 370] },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
