@@ -191,6 +191,22 @@ window.CONFIG = {
     "starvie-black-titan": { balance: "alto", tacto: "duro", peso: [350, 370], nucleo: "EVA" },
     "starvie-eternal-by-sanyo": { peso: [350, 370], tacto: "medio" },
     "starvie-shade": { peso: [350, 370] },
+    // Ficha de la tienda
+    "lok-carb-on-hype-gen-3": { peso: [365, 365] },
+    "lok-carb-on-flow-gen-3": { peso: [365, 365] },
+    "lok-maxx-hype-gen-3-mike-yanguas": { peso: [365, 365] },
+    "lok-maxx-flow-gen-3-bea-caldera": { peso: [365, 365] },
+    // padelproshop.com
+    "wilson-defy-v2": { peso: [355, 375], nucleo: "Goma (foam)" },
+    "wilson-defy-pro-v2": { peso: [360, 380], nucleo: "Goma (foam)" },
+    "head-gravity-motion-2027": { peso: [355, 370], cara: "Fibra de vidrio y carbono", nucleo: "Goma (foam)" },
+    // padelmarket.com
+    "wilson-defy-ls-v1": { peso: [355, 355], cara: "Fibra de vidrio" },
+    // padelful.com
+    "head-radical-pro-2026": { peso: [370, 370], tacto: "duro", cara: "Carbono 3K", nucleo: "Goma (foam)" },
+    // tenniswarehouse-europe.com
+    "head-extreme-motion-2025": { peso: [350, 370] },
+    "head-extreme-one-2025": { peso: [340, 360] },
     // La ficha dice redonda pero con el equilibrio en la parte superior
     "adidas-rocpro-26": { balance: "alto" },
     // La ficha de la tienda no dice la forma; sale de análisis publicados (Padel Market, Padel Verdict, Padelstar)
